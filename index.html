@@ -85,6 +85,7 @@
     max-width:540px;margin:24px auto 0;text-align:center;color:var(--muted);
     font-family:var(--mono);font-size:13px;line-height:1.7;padding:0 16px;
   }
+  .custom-link-wrap{text-align:center;margin:10px 0 0}.custom-link-wrap a{color:#9fb3c8;font-size:13px;text-decoration:underline}
   .accounts{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;padding:0 16px}
   .accounts.show{display:flex}
   .chip{
@@ -312,6 +313,7 @@
     <p class="hero-note">Keep spam and advertising mailings out of your real mailbox. TempMail gives you a temporary, anonymous and completely free disposable email address in one tap.</p>
 
     <div class="accounts" id="accounts"></div>
+    <p class="custom-link-wrap"><a href="#" id="customLink">Want your own name? Create a custom address</a></p>
 
     <div class="custom" id="customPanel">
       <div class="label">Change your email address</div>
@@ -424,7 +426,7 @@
       <div class="fcard">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></div>
         <h3>Your own name</h3>
-        <p>Tap Change to create a short address with a name you choose — like anov@… — or generate a random one.</p>
+        <p>Tap Change and a brand-new address appears instantly. Want your own name, like anov@…? Use the custom address link under your address.</p>
       </div>
       <div class="fcard">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div>
@@ -450,7 +452,7 @@
 
       <h3>How to use TempMail</h3>
       <p>Copy the address at the top of this page and paste it wherever an email is asked for. Keep this tab open — incoming mail appears in the inbox automatically, usually within a few seconds. Tap a mail to read it, copy the verification code if there is one, and when you are done, press Delete to destroy the address and its inbox forever.</p>
-      <p>Want a name of your own? Press <strong>Change</strong>, type a short name, pick a domain and create it. Pressing Change also lets you generate a completely random new address.</p>
+      <p>Press <strong>Change</strong> and a completely new random address is created instantly. Want a name of your own? Use the custom address link under your address, type a short name, pick a domain and create it.</p>
 
       <h3>How long does the address last?</h3>
       <p>Your address is saved in this browser, so it is still here when you come back. It stays yours until you delete it, although the mail service may clean up addresses that sit unused for a very long time. Treat it as temporary: it is perfect for sign-ups and codes, but never use it for your bank, your main social accounts, or anything you may need to recover later.</p>
@@ -1043,15 +1045,22 @@
     });
   });
 
+  // Change = instantly a brand-new email address, one tap, like the
+  // reference site. Custom-name creation stays in the panel below,
+  // opened from the "Custom name" link / footer.
   els.customBtn.addEventListener("click", function(){
-    var show = els.customPanel.className.indexOf("show") === -1;
-    els.customPanel.className = "custom" + (show ? " show" : "");
-    if (show){
-      if (!domains.length) fetchDomains().catch(ensureDomainOption);
-      els.customPanel.scrollIntoView({ behavior:"smooth", block:"center" });
-      setTimeout(function(){ els.customName.focus(); }, 350);
-    }
+    els.customPanel.className = "custom";
+    els.newBtn.click();
+    window.scrollTo({ top:0, behavior:"smooth" });
   });
+  function openCustomPanel(){
+    els.customPanel.className = "custom show";
+    if (!domains.length) fetchDomains().catch(ensureDomainOption);
+    els.customPanel.scrollIntoView({ behavior:"smooth", block:"center" });
+    setTimeout(function(){ els.customName.focus(); }, 350);
+  }
+  var customLink = document.getElementById("customLink");
+  if (customLink) customLink.addEventListener("click", function(e){ e.preventDefault(); openCustomPanel(); });
   els.customCreate.addEventListener("click", function(){
     var name = els.customName.value.trim().toLowerCase();
     var domain = els.customDomain.value;
@@ -1125,7 +1134,7 @@
   });
   els.virtualBtn.addEventListener("click", function(){ toast("Virtual Number jald aa raha hai"); });
   els.premiumBtn.addEventListener("click", function(){ toast("Sab kuch free hai — Premium ki zaroorat nahi"); });
-  els.footChange.addEventListener("click", function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); els.customBtn.click(); });
+  els.footChange.addEventListener("click", function(e){ e.preventDefault(); openCustomPanel(); });
   els.footRefresh.addEventListener("click", function(e){ e.preventDefault(); refreshInbox(true); });
   els.footDelete.addEventListener("click", function(e){ e.preventDefault(); els.deleteBtn.click(); });
 
