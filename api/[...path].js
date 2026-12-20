@@ -34,7 +34,14 @@ module.exports = async (req, res) => {
   const qs = query.toString();
   const url = UPSTREAM + "/" + path + (qs ? "?" + qs : "");
 
-  const headers = { Accept: "application/ld+json" };
+  const headers = {
+    Accept: "application/ld+json",
+    // mail.tm rejects some datacenter requests with 403; a normal
+    // browser user-agent avoids its bot filter.
+    "User-Agent":
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+    "Accept-Language": "en-IN,en;q=0.9",
+  };
   if (req.headers.authorization) headers.Authorization = req.headers.authorization;
   if (req.headers["content-type"]) headers["Content-Type"] = req.headers["content-type"];
 
