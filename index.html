@@ -1057,7 +1057,7 @@
               " sidTail=" + String(account().sid || "").slice(-4) +
               " apiEmail=" + (data && data.email) +
               " listLen=" + ((data && data.list) || []).length +
-              " count=" + (data && data.count);
+              " count=" + (data && data.count) + " keys=" + (data ? Object.keys(data).join(",") : data) + " raw=" + JSON.stringify(data).slice(0,300);
           }
           var list = ((data && data.list) || []).map(mapGuerrillaMessage);
           var fresh = mergeMessages(list);
