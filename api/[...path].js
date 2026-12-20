@@ -16,18 +16,21 @@ function readBody(req) {
 }
 
 module.exports = async (req, res) => {
-  const parts = [].concat(req.query.path || []);
+  // Parse from req.url directly: req.query.path is not reliably
+  // populated for catch-all functions on Vercel.
+  const parsed = new URL(req.url, "http://localhost");
+  const parts = parsed.pathname
+    .replace(/^\/api\//, "")
+    .split("/")
+    .filter(Boolean)
+    .map(decodeURIComponent);
   const path = parts.join("/");
   if (!ALLOWED.includes(parts[0])) {
     res.status(404).json({ error: "Not found" });
     return;
   }
 
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(req.query)) {
-    if (key === "path") continue;
-    for (const v of [].concat(value)) query.append(key, v);
-  }
+  const query = parsed.searchParams;
   const qs = query.toString();
   const url = UPSTREAM + "/" + path + (qs ? "?" + qs : "");
 
