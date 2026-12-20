@@ -1372,16 +1372,7 @@
   });
 
   els.newBtn.addEventListener("click", function(){
-    var spare = takeSpare();
-    if (spare){
-      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader();
-      renderAddress(); renderMessages(); refreshInbox(false);
-      toast("New address ready: " + spare.address);
-      return;
-    }
-    setBusy(true, t("creating"));
     createRandom().then(function(acc){
-      prepareSpare();
       currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages(); refreshInbox(false);
       toast("New address ready: " + acc.address);
     }).catch(function(){
@@ -1455,15 +1446,7 @@
       if (wasActive){
         saveAccounts();
         currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderMessages();
-        var spare = takeSpare();
-        if (spare){
-          renderAddress(); renderMessages(); refreshInbox(false);
-          toast(t("deletedNew"));
-          return Promise.resolve();
-        }
-        setBusy(true, t("creating"));
         return createRandom().then(function(){
-          prepareSpare();
           renderAddress(); renderMessages(); refreshInbox(false);
           toast(t("deletedNew"));
         }).catch(function(){
