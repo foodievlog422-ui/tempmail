@@ -151,7 +151,7 @@
     margin-top:34px;overflow:hidden;border:1px solid var(--line);
   }
   .inbox-head{
-    background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr 1.4fr auto;
+    background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;
     align-items:center;padding:0 24px;height:64px;font-family:var(--mono);
     font-weight:700;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;
   }
@@ -166,12 +166,13 @@
   .empty p{color:#9aa3b2;font-size:14.5px;margin-top:7px}
 
   .msg{
-    display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px;align-items:center;width:100%;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;width:100%;
     text-align:left;padding:16px 24px;border-bottom:1px solid var(--line);background:#fff;
   }
   .msg:last-child{border-bottom:none}
   .msg:hover{background:#f8fafc}
   .msg-from{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:9px;min-width:0}
+  .msg-from-text{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .msg-from .unread{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none}
   .msg.seen .msg-from,.msg.seen .msg-subject{font-weight:500;color:var(--body)}
   .msg-subject{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
