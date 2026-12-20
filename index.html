@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TempMail — Free Temporary Email Address</title>
+<meta name="description" content="Get a free temporary email address in one tap. Receive OTPs, verification links and sign-up emails without sharing your real inbox. No registration needed.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M12 20h40a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Cpath d='M12 22l20 14 20-14' stroke='%230f766e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#17211d; --muted:#5d6b64; --line:#e2e8e3; --bg:#f5f7f5;
+    --card:#ffffff; --accent:#0f766e; --accent-dark:#0b5c55;
+    --accent-soft:#e6f4f1; --danger:#b42318; --danger-soft:#fdf0ef;
+    --amber:#b54708; --amber-soft:#fff6e8; --radius:16px;
+    --shadow:0 1px 2px rgba(23,33,29,.05),0 8px 24px rgba(23,33,29,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select{font:inherit;color:inherit}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px}
+
+  header{
+    position:sticky;top:0;z-index:20;background:rgba(245,247,245,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  }
+  .header-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo-mark{
+    width:34px;height:34px;border-radius:9px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .logo-mark svg{width:20px;height:20px}
+  .logo span span{color:var(--accent)}
+  .header-note{font-size:13px;color:var(--muted);display:none}
+  @media(min-width:640px){.header-note{display:block}}
+
+  .hero{padding:34px 0 8px;text-align:center}
+  .hero h1{font-size:clamp(28px,6vw,42px);letter-spacing:-.03em;line-height:1.12;font-weight:800}
+  .hero p{color:var(--muted);max-width:560px;margin:12px auto 0;font-size:16px}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .badge{
+    font-size:13px;font-weight:600;color:var(--accent-dark);background:var(--accent-soft);
+    border:1px solid #cfe8e2;padding:5px 12px;border-radius:999px;
+  }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .address-card{margin-top:26px;padding:22px}
+  .label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .address-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .address-box{
+    flex:1 1 240px;display:flex;align-items:center;gap:10px;min-width:0;
+    background:var(--bg);border:1.5px dashed #c3d2c9;border-radius:12px;padding:13px 16px;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:#12b76a;flex:none;box-shadow:0 0 0 4px #e3f6ec}
+  .dot.busy{background:#f79009;box-shadow:0 0 0 4px #fef0dc}
+  #address{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:clamp(15px,4.4vw,19px);font-weight:700;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-weight:700;font-size:15px;padding:13px 20px;border-radius:12px;
+    transition:background .15s,transform .05s;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-dark)}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:#c3d2c9;background:var(--bg)}
+  .btn-danger{background:#fff;border:1.5px solid #f3c6c2;color:var(--danger)}
+  .btn-danger:hover{background:var(--danger-soft)}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .btn svg{width:17px;height:17px;flex:none}
+  @media(max-width:560px){#copyBtn{flex:1}}
+  .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .actions .btn{flex:1 1 auto}
+  .hint{font-size:13.5px;color:var(--muted);margin-top:14px}
+  .hint strong{color:var(--ink)}
+
+  .accounts{display:none;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .accounts.show{display:flex}
+  .chip{
+    font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fff;color:var(--muted);
+    font-family:ui-monospace,Menlo,Consolas,monospace;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .chip.active{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-soft)}
+
+  .custom{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .custom.show{display:block}
+  .custom-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .custom-row input{
+    flex:1 1 160px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;outline:none;min-width:0;
+  }
+  .custom-row input:focus{border-color:var(--accent)}
+  .custom-row select{
+    padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;max-width:100%;
+  }
+  .field-error{color:var(--danger);font-size:13.5px;margin-top:8px;display:none}
+
+  .inbox-card{margin-top:18px;overflow:hidden}
+  .inbox-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+  }
+  .inbox-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .count{
+    background:var(--accent);color:#fff;font-size:12.5px;font-weight:800;
+    min-width:24px;height:24px;padding:0 7px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .inbox-tools{display:flex;align-items:center;gap:12px}
+  .auto{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .auto .pulse{width:8px;height:8px;border-radius:50%;background:#12b76a;animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,183,106,.45)}70%{box-shadow:0 0 0 7px rgba(18,183,106,0)}100%{box-shadow:0 0 0 0 rgba(18,183,106,0)}}
+  .refresh-btn{
+    display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;
+    color:var(--accent-dark);background:var(--accent-soft);padding:9px 15px;border-radius:10px;
+  }
+  .refresh-btn svg{width:15px;height:15px}
+  .refresh-btn.spinning svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .empty{padding:52px 24px;text-align:center;color:var(--muted)}
+  .empty svg{width:52px;height:52px;margin-bottom:14px;opacity:.5}
+  .empty h3{color:var(--ink);font-size:18px;margin-bottom:6px}
+  .empty p{font-size:14.5px;max-width:380px;margin:0 auto}
+
+  .msg{
+    display:flex;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);
+    cursor:pointer;text-align:left;width:100%;align-items:flex-start;background:#fff;
+  }
+  .msg:last-child{border-bottom:none}
+  .msg:hover{background:#fafcfa}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:16px;color:#fff;background:var(--accent);
+  }
+  .msg-main{flex:1;min-width:0}
+  .msg-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .msg-from{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-time{font-size:12.5px;color:var(--muted);flex:none}
+  .msg-subject{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .msg.seen .msg-from,.msg.seen .msg-subject{font-weight:500;color:var(--muted)}
+  .msg-intro{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .unread{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:16px}
+  .otp-chip{
+    display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:13px;font-weight:800;
+    background:var(--amber-soft);color:var(--amber);border:1px solid #f6ddba;
+    padding:4px 11px;border-radius:999px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;
+  }
+
+  .reader{display:none}
+  .reader.show{display:block}
+  .reader-head{padding:18px 20px;border-bottom:1px solid var(--line)}
+  .back-btn{font-weight:700;color:var(--accent-dark);font-size:14.5px;display:inline-flex;gap:6px;align-items:center;margin-bottom:14px}
+  .reader h2{font-size:21px;letter-spacing:-.01em;line-height:1.3;word-break:break-word}
+  .reader-meta{color:var(--muted);font-size:14px;margin-top:8px;word-break:break-word}
+  .reader-meta strong{color:var(--ink)}
+  .reader-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .reader-actions .btn{padding:10px 16px;font-size:14px}
+  .otp-banner{
+    display:none;margin:18px 20px 0;padding:16px;border-radius:12px;
+    background:var(--amber-soft);border:1px solid #f6ddba;
+    align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  .otp-banner.show{display:flex}
+  .otp-banner .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;font-weight:800;letter-spacing:.18em;color:var(--amber)}
+  .otp-banner .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--amber)}
+  .reader-body{padding:20px}
+  .reader-body iframe{width:100%;border:none;min-height:320px;background:#fff}
+  .reader-body pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:15px}
+  .attachments{padding:0 20px 20px;display:none}
+  .attachments.show{display:block}
+  .attachments .label{margin-bottom:10px}
+  .att{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff;font-weight:600;
+  }
+  .att:hover{background:var(--bg)}
+  .att small{color:var(--muted);font-weight:500;margin-left:auto;flex:none}
+
+  .steps{display:grid;gap:14px;margin:44px 0 8px}
+  @media(min-width:720px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step-num{
+    width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);
+    font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  }
+  .step h3{font-size:16.5px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14.5px}
+
+  .faq{margin:40px 0 10px}
+  .faq h2{font-size:24px;letter-spacing:-.02em;margin-bottom:16px;text-align:center}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:4px 20px}
+  .faq summary{font-weight:700;cursor:pointer;padding:14px 0;list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq details p{color:var(--muted);font-size:15px;padding-bottom:16px}
+
+  .warn{
+    margin-top:26px;background:var(--amber-soft);border:1px solid #f6ddba;color:#7a3a06;
+    border-radius:14px;padding:16px 20px;font-size:14.5px;
+  }
+  footer{margin-top:48px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px;text-align:center}
+  footer .flogo{font-weight:800;color:var(--ink);font-size:16px;margin-bottom:6px}
+  footer .flogo span{color:var(--accent)}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:50;
+    background:var(--ink);color:#fff;font-weight:600;font-size:14.5px;
+    padding:13px 22px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);
+    transition:transform .25s ease;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .toast.error{background:var(--danger)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div class="logo">
+      <span class="logo-mark"><svg viewBox="0 0 64 64" fill="none"><path d="M10 18h44a2 2 0 0 1 2 2v24a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V20a2 2 0 0 1 2-2z" fill="#fff"/><path d="M10 21l22 15 22-15" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>Temp<span>Mail</span></span>
+    </div>
+    <div class="header-note">Free temporary email — no sign-up</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Your temporary email<br>is ready</h1>
+    <p>Use this address for sign-ups, OTPs and verification links. Your real inbox stays private and spam-free.</p>
+    <div class="badges">
+      <span class="badge">100% Free</span>
+      <span class="badge">No registration</span>
+      <span class="badge">Instant inbox</span>
+      <span class="badge">Up to 1,300 mails kept</span>
+    </div>
+  </section>
+
+  <section class="card address-card" aria-label="Your temporary email address">
+    <div class="label">Your temporary email address</div>
+    <div class="address-row">
+      <div class="address-box">
+        <span class="dot busy" id="statusDot"></span>
+        <span id="address">Creating your address…</span>
+      </div>
+      <button class="btn btn-primary" id="copyBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        Copy
+      </button>
+    </div>
+
+    <div class="accounts" id="accounts"></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" id="newBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        New address
+      </button>
+      <button class="btn btn-ghost" id="customBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        Custom name
+      </button>
+      <button class="btn btn-danger" id="deleteBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        Delete
+      </button>
+    </div>
+
+    <div class="custom" id="customPanel">
+      <div class="label">Create address with your own name</div>
+      <div class="custom-row">
+        <input id="customName" type="text" placeholder="e.g. rahul.sharma" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+        <select id="customDomain" aria-label="Domain"></select>
+        <button class="btn btn-primary" id="customCreate">Create</button>
+      </div>
+      <div class="field-error" id="customError"></div>
+    </div>
+
+    <p class="hint">This address is saved in <strong>this browser</strong>, so your inbox is still here when you come back. It can <strong>receive</strong> mail only — you cannot send mail from it.</p>
+  </section>
+
+  <section class="card inbox-card" aria-label="Inbox">
+    <div id="listView">
+      <div class="inbox-head">
+        <div class="inbox-title">Inbox <span class="count" id="count">0</span></div>
+        <div class="inbox-tools">
+          <span class="auto"><span class="pulse"></span>Auto-refresh</span>
+          <button class="refresh-btn" id="refreshBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+      <div id="messages"></div>
+      <div id="loadMoreWrap" style="display:none;padding:16px 20px;text-align:center;border-top:1px solid var(--line)">
+        <button class="btn btn-ghost" id="loadMoreBtn">Load older mail</button>
+        <div class="hint" id="loadMoreHint" style="margin-top:10px"></div>
+      </div>
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        <h3>Waiting for mail…</h3>
+        <p>Copy your address above and use it anywhere. New mail will appear here automatically, usually within a few seconds.</p>
+      </div>
+    </div>
+
+    <div class="reader" id="reader">
+      <div class="reader-head">
+        <button class="back-btn" id="backBtn">← Back to inbox</button>
+        <h2 id="rSubject"></h2>
+        <div class="reader-meta" id="rMeta"></div>
+        <div class="reader-actions">
+          <button class="btn btn-ghost" id="rCopyCode" style="display:none">Copy code</button>
+          <button class="btn btn-danger" id="rDelete">Delete mail</button>
+        </div>
+      </div>
+      <div class="otp-banner" id="otpBanner">
+        <div><div class="lbl">Verification code</div><div class="code" id="otpCode"></div></div>
+        <button class="btn btn-primary" id="otpCopy">Copy code</button>
+      </div>
+      <div class="reader-body" id="rBody"></div>
+      <div class="attachments" id="rAttachments">
+        <div class="label">Attachments</div>
+        <div id="attList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="step"><div class="step-num">1</div><h3>Copy your address</h3><p>Your temporary address is created automatically. Tap Copy — no sign-up, no password.</p></div>
+    <div class="step"><div class="step-num">2</div><h3>Use it anywhere</h3><p>Paste it on any website or app that asks for an email — trials, downloads, sign-ups.</p></div>
+    <div class="step"><div class="step-num">3</div><h3>Read mail here</h3><p>OTPs and verification links land in the inbox above. Delete the address when you are done.</p></div>
+  </section>
+
+  <div class="warn"><strong>Stay safe:</strong> never use a temporary address for your bank, main social accounts, or anything you may need to recover later. Anyone who gets access to this browser can read this inbox.</div>
+
+  <section class="faq">
+    <h2>Common questions</h2>
+    <details><summary>Is TempMail really free?</summary><p>Yes. Creating addresses and receiving mail is completely free, with no registration and no limits on how many addresses you make.</p></details>
+    <details><summary>How many mails can my inbox hold?</summary><p>Your inbox shows up to 1,300 mails — tap “Load older mail” to go further back. And there is no limit on addresses: make a fresh short address like anov@… whenever you need one.</p></details>
+    <details><summary>How long does my address last?</summary><p>Your address stays saved in this browser until you delete it. The mail service may clean up inactive addresses after a long time, so treat it as temporary — do not store important mail here.</p></details>
+    <details><summary>Can I send email from this address?</summary><p>No. TempMail is receive-only, which is exactly what you need for OTPs, verification links and sign-up confirmations.</p></details>
+    <details><summary>Can I choose my own address name?</summary><p>Yes — tap “Custom name”, type the name you want, pick a domain and create it. If the name is already taken, try a slightly different one.</p></details>
+    <details><summary>What if a website rejects my address?</summary><p>Some websites block known temporary domains. Tap “New address” to get a fresh one, or pick a different domain with “Custom name”, and try again.</p></details>
+    <details><summary>Is my inbox private?</summary><p>Your address and its key are stored only in your own browser. Other visitors get their own separate addresses and cannot see your mail.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flogo">Temp<span>Mail</span></div>
+    <p>Free temporary email for OTPs, sign-ups and spam-free browsing.<br>Mail delivery powered by the mail.tm API.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "/api"; // same-origin proxy to the mail.tm API (see api/[...path].js)
+  var STORE_KEY = "tempmail.accounts.v1";
+  var REFRESH_MS = 12000;
+
+  var els = {};
+  ["address","statusDot","copyBtn","newBtn","customBtn","deleteBtn","customPanel",
+   "customName","customDomain","customCreate","customError","accounts","messages",
+   "empty","count","refreshBtn","listView","reader","backBtn","rSubject","rMeta",
+   "rBody","rDelete","rCopyCode","otpBanner","otpCode","otpCopy","rAttachments",
+   "attList","toast","loadMoreWrap","loadMoreBtn","loadMoreHint"].forEach(function(id){ els[id] = document.getElementById(id); });
+
+  var accounts = loadAccounts();   // [{address,password,token,id}]
+  var active = accounts.length ? 0 : -1;
+  var domains = [];
+  var currentMessages = [];
+  var totalMessages = 0;
+  var loadedPages = 1;
+  var MAX_MAILS = 1300;
+  var openMessageId = null;
+  var openOtp = null;
+  var toastTimer = null;
+  var refreshing = false;
+
+  function loadAccounts(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter(function(a){ return a && a.address && a.password; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveAccounts(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(accounts)); } catch(e){}
+  }
+  function account(){ return active >= 0 ? accounts[active] : null; }
+
+  function toast(msg, isError){
+    els.toast.textContent = msg;
+    els.toast.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.className = "toast"; }, 3200);
+  }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function randomString(len){
+    var chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    var out = "";
+    var buf = new Uint32Array(len);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(buf)
+      : buf.forEach(function(_,i){ buf[i] = Math.floor(Math.random()*1e9); });
+    for (var i=0;i<len;i++) out += chars[buf[i] % chars.length];
+    return out;
+  }
+  function timeAgo(iso){
+    var then = new Date(iso).getTime();
+    if (!then) return "";
+    var s = Math.max(0, Math.floor((Date.now()-then)/1000));
+    if (s < 45) return "just now";
+    var m = Math.floor(s/60); if (m < 60) return m + " min ago";
+    var h = Math.floor(m/60); if (h < 24) return h + (h===1?" hr ago":" hrs ago");
+    var d = Math.floor(h/24); if (d < 30) return d + (d===1?" day ago":" days ago");
+    return new Date(iso).toLocaleDateString();
+  }
+  function findOtp(text){
+    if (!text) return null;
+    var m = String(text).match(/(?:otp|code|verification|pin|passcode)[^\d]{0,24}(\d{4,8})\b/i);
+    if (m) return m[1];
+    m = String(text).match(/\b(\d{6})\b/);
+    return m ? m[1] : null;
+  }
+
+  /* ---------- API ---------- */
+  function api(path, opts){
+    opts = opts || {};
+    var headers = { "Accept": "application/json" };
+    if (opts.body) headers["Content-Type"] = opts.contentType || "application/json";
+    if (opts.auth && account() && account().token)
+      headers["Authorization"] = "Bearer " + account().token;
+    return fetch(API + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function(res){
+      if (res.status === 204) return null;
+      return res.text().then(function(t){
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch(e){}
+        if (!res.ok){
+          var err = new Error((data && (data.detail || data.message)) || ("Request failed (" + res.status + ")"));
+          err.status = res.status; err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function members(data){
+    if (Array.isArray(data)) return data;
+    return (data && data["hydra:member"]) || [];
+  }
+  function totalOf(data, list){
+    if (data && typeof data["hydra:totalItems"] === "number") return data["hydra:totalItems"];
+    return list.length;
+  }
+  function fetchDomains(){
+    return api("/domains?page=1").then(function(data){
+      var list = members(data);
+      domains = list.filter(function(d){ return d.isActive && !d.isPrivate; });
+      if (!domains.length) domains = list;
+      els.customDomain.innerHTML = domains.map(function(d){
+        return '<option value="' + esc(d.domain) + '">@' + esc(d.domain) + "</option>";
+      }).join("");
+      return domains;
+    });
+  }
+  function createAccount(address){
+    var password = randomString(20);
+    return api("/accounts", { method:"POST", body:{ address:address, password:password } })
+      .then(function(created){
+        return api("/token", { method:"POST", body:{ address:address, password:password } })
+          .then(function(tok){
+            var acc = { address:address, password:password, token:tok.token, id:created.id };
+            accounts.unshift(acc);
+            active = 0;
+            saveAccounts();
+            return acc;
+          });
+      });
+  }
+  function createRandom(){
+    var ensure = domains.length ? Promise.resolve(domains) : fetchDomains();
+    return ensure.then(function(list){
+      if (!list.length) throw new Error("No domains available right now");
+      var domain = list[Math.floor(Math.random()*list.length)].domain;
+      // Short username like anov@domain; grow length only if names collide.
+      var attempt = function(len, triesLeft){
+        return createAccount(randomString(len) + "@" + domain).catch(function(err){
+          if (err.status === 422 && triesLeft > 0)
+            return attempt(triesLeft === 1 ? len + 3 : len, triesLeft - 1);
+          throw err;
+        });
+      };
+      return attempt(5, 6);
+    });
+  }
+  function refreshToken(){
+    var acc = account();
+    if (!acc) return Promise.reject(new Error("No account"));
+    return api("/token", { method:"POST", body:{ address:acc.address, password:acc.password } })
+      .then(function(tok){ acc.token = tok.token; saveAccounts(); });
+  }
+  function authed(path, opts){
+    opts = opts || {}; opts.auth = true;
+    return api(path, opts).catch(function(err){
+      if (err.status === 401)
+        return refreshToken().then(function(){ return api(path, opts); });
+      throw err;
+    });
+  }
+
+  /* ---------- UI ---------- */
+  function setBusy(busy, text){
+    els.statusDot.className = "dot" + (busy ? " busy" : "");
+    if (text) els.address.textContent = text;
+    els.copyBtn.disabled = busy || !account();
+  }
+  function renderAddress(){
+    var acc = account();
+    els.address.textContent = acc ? acc.address : "Creating your address…";
+    els.copyBtn.disabled = !acc;
+    els.statusDot.className = "dot" + (acc ? "" : " busy");
+    if (accounts.length > 1){
+      els.accounts.className = "accounts show";
+      els.accounts.innerHTML = accounts.map(function(a,i){
+        return '<button class="chip' + (i===active ? " active" : "") + '" data-i="' + i + '">' + esc(a.address) + "</button>";
+      }).join("");
+      Array.prototype.forEach.call(els.accounts.children, function(chip){
+        chip.addEventListener("click", function(){
+          active = parseInt(chip.getAttribute("data-i"), 10);
+          saveAccounts(); currentMessages=[]; totalMessages=0; loadedPages=1; closeReader(); renderAddress(); renderMessages(); refreshInbox(true);
+        });
+      });
+    } else {
+      els.accounts.className = "accounts";
+      els.accounts.innerHTML = "";
+    }
+  }
+  function avatarColor(str){
+    var colors = ["#0f766e","#175cd3","#b54708","#6941c6","#c11574","#027a48","#363f72"];
+    var h = 0; for (var i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) >>> 0;
+    return colors[h % colors.length];
+  }
+  function renderMessages(){
+    els.count.textContent = totalMessages || currentMessages.length;
+    var canLoadMore = currentMessages.length < Math.min(totalMessages, MAX_MAILS);
+    els.loadMoreWrap.style.display = canLoadMore ? "block" : "none";
+    if (canLoadMore)
+      els.loadMoreHint.textContent = "Showing " + currentMessages.length + " of " + totalMessages +
+        " mails (inbox keeps up to " + MAX_MAILS + ")";
+    els.empty.style.display = currentMessages.length ? "none" : "block";
+    els.messages.innerHTML = currentMessages.map(function(m){
+      var from = (m.from && (m.from.name || m.from.address)) || "Unknown sender";
+      var otp = findOtp((m.subject||"") + " " + (m.intro||""));
+      return '<button class="msg' + (m.seen ? " seen" : "") + '" data-id="' + esc(m.id) + '">' +
+        '<span class="avatar" style="background:' + avatarColor(from) + '">' + esc(from.trim().charAt(0).toUpperCase() || "?") + "</span>" +
+        '<span class="msg-main">' +
+          '<span class="msg-top"><span class="msg-from">' + esc(from) + '</span>' +
+          '<span class="msg-time">' + esc(timeAgo(m.createdAt)) + "</span></span>" +
+          '<span class="msg-subject">' + esc(m.subject || "(no subject)") + "</span>" +
+          '<span class="msg-intro">' + esc(m.intro || "") + "</span>" +
+          (otp ? '<br><span class="otp-chip">CODE ' + esc(otp) + "</span>" : "") +
+        "</span>" +
+        (m.seen ? "" : '<span class="unread"></span>') +
+      "</button>";
+    }).join("");
+    Array.prototype.forEach.call(els.messages.children, function(row){
+      row.addEventListener("click", function(){ openMessage(row.getAttribute("data-id")); });
+    });
+  }
+  function refreshInbox(manual){
+    if (!account() || refreshing) return Promise.resolve();
+    refreshing = true;
+    if (manual) els.refreshBtn.className = "refresh-btn spinning";
+    return authed("/messages?page=1").then(function(data){
+      var list = members(data);
+      totalMessages = totalOf(data, list);
+      var known = {};
+      currentMessages.forEach(function(m){ known[m.id] = true; });
+      var fresh = list.filter(function(m){ return !known[m.id] && !m.seen; });
+      if (loadedPages > 1){
+        var inFirstPage = {};
+        list.forEach(function(m){ inFirstPage[m.id] = true; });
+        currentMessages = list.concat(currentMessages.filter(function(m){ return !inFirstPage[m.id]; }))
+          .slice(0, MAX_MAILS);
+      } else {
+        currentMessages = list;
+      }
+      renderMessages();
+      if (fresh.length && currentMessages.length && !manual)
+        toast(fresh.length === 1 ? "New mail received" : fresh.length + " new mails received");
+    }).catch(function(err){
+      if (manual) toast("Could not refresh inbox. Check your connection.", true);
+    }).then(function(){
+      refreshing = false;
+      els.refreshBtn.className = "refresh-btn";
+    });
+  }
+
+  function closeReader(){
+    openMessageId = null; openOtp = null;
+    els.reader.className = "reader";
+    els.listView.style.display = "block";
+  }
+  function openMessage(id){
+    openMessageId = id;
+    els.listView.style.display = "none";
+    els.reader.className = "reader show";
+    els.rSubject.textContent = "Loading…";
+    els.rMeta.textContent = "";
+    els.rBody.innerHTML = "";
+    els.otpBanner.className = "otp-banner";
+    els.rCopyCode.style.display = "none";
+    els.rAttachments.className = "attachments";
+    window.scrollTo({ top: els.reader.offsetTop - 80, behavior: "smooth" });
+
+    authed("/messages/" + encodeURIComponent(id)).then(function(m){
+      if (openMessageId !== id) return;
+      var fromName = (m.from && m.from.name) || "";
+      var fromAddr = (m.from && m.from.address) || "";
+      els.rSubject.textContent = m.subject || "(no subject)";
+      els.rMeta.innerHTML = "From <strong>" + esc(fromName || fromAddr) + "</strong>" +
+        (fromName && fromAddr ? " &lt;" + esc(fromAddr) + "&gt;" : "") +
+        " · " + esc(new Date(m.createdAt).toLocaleString());
+
+      var text = m.text || "";
+      openOtp = findOtp((m.subject||"") + " " + text);
+      if (openOtp){
+        els.otpCode.textContent = openOtp;
+        els.otpBanner.className = "otp-banner show";
+        els.rCopyCode.style.display = "";
+      }
+
+      var html = (m.html && m.html.length) ? m.html.join("\n") : "";
+      if (html){
+        var frame = document.createElement("iframe");
+        frame.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+        frame.srcdoc = '<base target="_blank"><style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:15px;line-height:1.6;color:#17211d;margin:0;word-break:break-word}img{max-width:100%;height:auto}a{color:#0f766e}</style>' + html;
+        frame.onload = function(){
+          try {
+            var h = frame.contentDocument.body.scrollHeight;
+            frame.style.height = Math.min(Math.max(h + 24, 200), 4000) + "px";
+          } catch(e){ frame.style.height = "480px"; }
+        };
+        els.rBody.innerHTML = "";
+        els.rBody.appendChild(frame);
+      } else {
+        els.rBody.innerHTML = "<pre>" + esc(text || "(empty message)") + "</pre>";
+      }
+
+      var atts = m.attachments || [];
+      if (atts.length){
+        els.rAttachments.className = "attachments show";
+        els.attList.innerHTML = atts.map(function(a, i){
+          var kb = a.size ? Math.max(1, Math.round(a.size/1024)) + " KB" : "";
+          return '<button class="att" data-i="' + i + '">📎 ' + esc(a.filename || "attachment") + "<small>" + esc(kb) + " · Download</small></button>";
+        }).join("");
+        Array.prototype.forEach.call(els.attList.children, function(btn){
+          btn.addEventListener("click", function(){
+            downloadAttachment(id, atts[parseInt(btn.getAttribute("data-i"),10)]);
+          });
+        });
+      }
+
+      if (!m.seen){
+        authed("/messages/" + encodeURIComponent(id), {
+          method:"PATCH", body:{ seen:true }, contentType:"application/merge-patch+json"
+        }).then(function(){
+          currentMessages.forEach(function(x){ if (x.id === id) x.seen = true; });
+          renderMessages();
+        }).catch(function(){});
+      }
+    }).catch(function(){
+      els.rSubject.textContent = "Could not load this mail";
+      els.rBody.innerHTML = "<pre>Please go back and try again.</pre>";
+    });
+  }
+  function downloadAttachment(messageId, att){
+    var acc = account();
+    fetch(API + "/messages/" + encodeURIComponent(messageId) + "/attachment/" + encodeURIComponent(att.id), {
+      headers: { "Authorization": "Bearer " + (acc && acc.token) }
+    }).then(function(res){
+      if (!res.ok) throw new Error("download failed");
+      return res.blob();
+    }).then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = att.filename || "attachment";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    }).catch(function(){ toast("Attachment download failed", true); });
+  }
+  function copyText(text, msg){
+    function done(){ toast(msg || "Copied"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("Copy failed — long-press to copy manually", true); }
+      ta.remove();
+    }
+  }
+
+  els.loadMoreBtn.addEventListener("click", function(){
+    if (!account()) return;
+    els.loadMoreBtn.disabled = true;
+    els.loadMoreBtn.textContent = "Loading…";
+    authed("/messages?page=" + (loadedPages + 1)).then(function(data){
+      var list = members(data);
+      totalMessages = Math.max(totalOf(data, list), totalMessages);
+      var known = {};
+      currentMessages.forEach(function(m){ known[m.id] = true; });
+      currentMessages = currentMessages.concat(list.filter(function(m){ return !known[m.id]; }))
+        .slice(0, MAX_MAILS);
+      loadedPages++;
+      renderMessages();
+    }).catch(function(){
+      toast("Could not load older mail. Try again.", true);
+    }).then(function(){
+      els.loadMoreBtn.disabled = false;
+      els.loadMoreBtn.textContent = "Load older mail";
+    });
+  });
+
+  /* ---------- Actions ---------- */
+  els.copyBtn.addEventListener("click", function(){
+    if (account()) copyText(account().address, "Email address copied");
+  });
+  els.refreshBtn.addEventListener("click", function(){ refreshInbox(true); });
+  els.backBtn.addEventListener("click", function(){ closeReader(); refreshInbox(false); });
+  els.otpCopy.addEventListener("click", function(){ if (openOtp) copyText(openOtp, "Code copied"); });
+  els.rCopyCode.addEventListener("click", function(){ if (openOtp) copyText(openOtp, "Code copied"); });
+  els.rDelete.addEventListener("click", function(){
+    if (!openMessageId) return;
+    var id = openMessageId;
+    authed("/messages/" + encodeURIComponent(id), { method:"DELETE" }).then(function(){
+      currentMessages = currentMessages.filter(function(m){ return m.id !== id; });
+      totalMessages = Math.max(0, totalMessages - 1);
+      closeReader(); renderMessages(); toast("Mail deleted");
+    }).catch(function(){ toast("Could not delete mail", true); });
+  });
+
+  els.newBtn.addEventListener("click", function(){
+    setBusy(true, "Creating new address…");
+    createRandom().then(function(acc){
+      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages();
+      toast("New address ready: " + acc.address);
+    }).catch(function(){
+      renderAddress();
+      toast("Could not create address. Try again in a moment.", true);
+    });
+  });
+
+  els.customBtn.addEventListener("click", function(){
+    var show = els.customPanel.className.indexOf("show") === -1;
+    els.customPanel.className = "custom" + (show ? " show" : "");
+    if (show){
+      if (!domains.length) fetchDomains().catch(function(){});
+      els.customName.focus();
+    }
+  });
+  els.customCreate.addEventListener("click", function(){
+    var name = els.customName.value.trim().toLowerCase();
+    var domain = els.customDomain.value;
+    els.customError.style.display = "none";
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(name)){
+      els.customError.textContent = "Use 3–30 characters: letters, numbers, dot, dash or underscore.";
+      els.customError.style.display = "block";
+      return;
+    }
+    if (!domain){
+      els.customError.textContent = "Domains are still loading — try again in a second.";
+      els.customError.style.display = "block";
+      return;
+    }
+    els.customCreate.disabled = true;
+    els.customCreate.textContent = "Creating…";
+    createAccount(name + "@" + domain).then(function(acc){
+      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages();
+      els.customPanel.className = "custom";
+      els.customName.value = "";
+      toast("Address ready: " + acc.address);
+    }).catch(function(err){
+      els.customError.textContent = err.status === 422
+        ? "That name is already taken on this domain. Try a different name."
+        : "Could not create this address. Try again in a moment.";
+      els.customError.style.display = "block";
+    }).then(function(){
+      els.customCreate.disabled = false;
+      els.customCreate.textContent = "Create";
+    });
+  });
+  els.customName.addEventListener("keydown", function(e){
+    if (e.key === "Enter") els.customCreate.click();
+  });
+
+  els.deleteBtn.addEventListener("click", function(){
+    var acc = account();
+    if (!acc) return;
+    if (!confirm("Delete " + acc.address + "?\n\nIts inbox will be gone forever.")) return;
+    var done = function(){
+      accounts.splice(active, 1);
+      active = accounts.length ? 0 : -1;
+      saveAccounts();
+      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderMessages();
+      if (account()){ renderAddress(); refreshInbox(true); toast("Address deleted"); }
+      else {
+        setBusy(true, "Creating your address…");
+        createRandom().then(function(){ renderAddress(); toast("Address deleted — new one ready"); })
+          .catch(function(){ renderAddress(); toast("Address deleted", false); });
+      }
+    };
+    authed("/accounts/" + encodeURIComponent(acc.id), { method:"DELETE" })
+      .then(done).catch(done); // remove locally even if server already cleaned it up
+  });
+
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) refreshInbox(false);
+  });
+  setInterval(function(){
+    if (!document.hidden && !openMessageId) refreshInbox(false);
+  }, REFRESH_MS);
+
+  /* ---------- Start ---------- */
+  fetchDomains().catch(function(){});
+  if (account()){
+    renderAddress();
+    refreshInbox(true).catch(function(){});
+    // Verify the saved account still exists; recreate if the service cleaned it up.
+    authed("/me").catch(function(err){
+      if (err.status === 404 || err.status === 401){
+        accounts.splice(active, 1);
+        active = accounts.length ? 0 : -1;
+        saveAccounts();
+        if (!account()){
+          setBusy(true, "Creating your address…");
+          createRandom().then(function(){ renderAddress(); currentMessages=[]; totalMessages=0; loadedPages=1; renderMessages(); })
+            .catch(function(){ renderAddress(); });
+        } else { renderAddress(); refreshInbox(true); }
+      }
+    });
+  } else {
+    setBusy(true, "Creating your address…");
+    createRandom().then(function(){
+      renderAddress(); renderMessages();
+    }).catch(function(){
+      els.address.textContent = "Could not create address";
+      els.statusDot.className = "dot busy";
+      toast("Service is busy right now — tap “New address” to retry.", true);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+// Same-origin proxy to the mail.tm API.
+// The browser cannot call api.mail.tm directly (no CORS headers),
+// so every /api/* request is forwarded here, server-side.
+const UPSTREAM = "https://api.mail.tm";
+const ALLOWED = ["domains", "accounts", "token", "messages", "me"];
+
+module.exports.config = { api: { bodyParser: false } };
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
+module.exports = async (req, res) => {
+  const parts = [].concat(req.query.path || []);
+  const path = parts.join("/");
+  if (!ALLOWED.includes(parts[0])) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(req.query)) {
+    if (key === "path") continue;
+    for (const v of [].concat(value)) query.append(key, v);
+  }
+  const qs = query.toString();
+  const url = UPSTREAM + "/" + path + (qs ? "?" + qs : "");
+
+  const headers = { Accept: "application/ld+json" };
+  if (req.headers.authorization) headers.Authorization = req.headers.authorization;
+  if (req.headers["content-type"]) headers["Content-Type"] = req.headers["content-type"];
+
+  const init = { method: req.method, headers };
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const body = await readBody(req);
+    if (body.length) init.body = body;
+  }
+
+  try {
+    const upstream = await fetch(url, init);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.status(upstream.status);
+    const ct = upstream.headers.get("content-type");
+    if (ct) res.setHeader("Content-Type", ct);
+    const cd = upstream.headers.get("content-disposition");
+    if (cd) res.setHeader("Content-Disposition", cd);
+    res.setHeader("Cache-Control", "no-store");
+    res.end(buf);
+  } catch (e) {
+    res.status(502).json({ error: "Mail service unreachable, try again" });
+  }
+};
