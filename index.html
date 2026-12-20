@@ -664,7 +664,7 @@
       var list = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(list)) return [];
       return list.filter(function(a){
-        return a && a.address && (a.password || (a.provider === "guerrilla" && a.sid));
+        return a && a.address && (a.password || a.provider === "nexa" || (a.provider === "guerrilla" && a.sid));
       }).map(function(a){
         if (!a.provider) a.provider = "mailtm"; // accounts saved before fallback existed
         return a;
@@ -676,6 +676,7 @@
   }
   function account(){ return active >= 0 ? accounts[active] : null; }
   function isGuerrilla(acc){ return !!(acc && acc.provider === "guerrilla"); }
+  function isNexa(acc){ return !!(acc && acc.provider === "nexa"); }
 
   function toast(msg, isError){
     els.toast.textContent = msg;
@@ -754,7 +755,7 @@
   }
   function ensureDomainOption(){
     if (!domains.length && !els.customDomain.options.length)
-      els.customDomain.innerHTML = '<option value="">@guerrillamailblock.com</option>';
+      els.customDomain.innerHTML = '<option value="nexabattle.com">@nexabattle.com</option>';
   }
   function fetchDomains(){
     return api("/domains?page=1").then(function(data){
@@ -804,17 +805,22 @@
   function rememberProvider(p){
     try { localStorage.setItem(PROVIDER_KEY, p); } catch(e){}
   }
+  /* Own-domain addresses: nexabattle.com MX points to a catch-all
+     mail service, so EVERY name@nexabattle.com already receives mail.
+     Creating an address is instant and local; the inbox is read via
+     the service API. Addresses are not a known disposable domain, so
+     signup forms that block temp-mail domains accept them far more
+     often. Anyone who knows an address can read it, like temp-mail. */
+  var OWN_DOMAIN = "nexabattle.com";
+  function makeNexa(name){
+    return { provider: "nexa", address: name + "@" + OWN_DOMAIN };
+  }
+  function storeAcc(acc){
+    accounts.unshift(acc); active = 0; saveAccounts();
+    return acc;
+  }
   function createRandom(){
-    // Change must feel instant: once mail.tm has failed on this
-    // browser, never waste seconds retrying it before the fallback.
-    if (rememberedProvider() === "guerrilla")
-      return createGuerrillaRandom();
-    return createRandomMailtm().then(function(acc){
-      rememberProvider("mailtm"); return acc;
-    }).catch(function(){
-      rememberProvider("guerrilla");
-      return createGuerrillaRandom();
-    });
+    return Promise.resolve(storeAcc(makeNexa(randomString(6))));
   }
   /* Spare address pool: keep one ready-made address in the background
      so Change/Delete swap instantly with zero waiting. */
@@ -835,7 +841,8 @@
     return acc;
   }
   function createCustom(name, domain){
-    if (!domain) return createGuerrillaCustom(name);
+    if (!domain || domain === OWN_DOMAIN)
+      return Promise.resolve(storeAcc(makeNexa(name)));
     return createAccount(name + "@" + domain).catch(function(){
       return createGuerrillaCustom(name);
     });
@@ -1005,7 +1012,7 @@
   }
   function renderMessages(){
     els.count.textContent = currentMessages.length;
-    var canLoadMore = !isGuerrilla(account()) &&
+    var canLoadMore = !isGuerrilla(account()) && !isNexa(account()) &&
       currentMessages.length < Math.min(totalMessages, MAX_MAILS);
     els.loadMoreWrap.style.display = canLoadMore ? "block" : "none";
     if (canLoadMore)
@@ -1085,6 +1092,16 @@
       refreshing = false;
       if (manual) toast("Could not refresh inbox. Check your connection.", true);
     };
+    if (isNexa(account())){
+      return grabmail("/mailbox?address=" + encodeURIComponent(account().address))
+        .then(function(data){
+          var list = ((data && data.messages) || []).map(mapGrabMessage);
+          var fresh = mergeMessages(list);
+          totalMessages = Math.max(totalMessages, currentMessages.length,
+            (data && data.count) || 0);
+          done(fresh);
+        }).catch(fail);
+    }
     if (isGuerrilla(account())){
       var acc = account();
       var fetchList = function(){
@@ -1142,7 +1159,25 @@
     els.rAttachments.className = "attachments";
     window.scrollTo({ top: els.reader.offsetTop - 80, behavior: "smooth" });
 
-    var fetchMessage = isGuerrilla(account())
+    var fetchMessage = isNexa(account())
+      ? grabmail("/message/" + encodeURIComponent(id) +
+          "?mailbox=" + encodeURIComponent(account().address))
+          .then(function(m){
+            if (!m) throw new Error("empty");
+            return {
+              from: { address: m.from || "", name: m.from_name || "" },
+              subject: m.subject || "",
+              createdAt: m.date || new Date().toISOString(),
+              text: m.text || stripHtml(m.html || ""),
+              html: m.html ? [m.html] : [],
+              attachments: (m.attachments || []).map(function(a){
+                return { id: a.id, filename: a.filename || a.name || "attachment",
+                  size: a.size || 0, downloadUrl: a.url || a.download_url || "" };
+              }),
+              seen: true
+            };
+          })
+      : isGuerrilla(account())
       ? guerrilla({ f: "fetch_email", email_id: id, sid_token: account().sid })
           .then(function(m){
             if (!m) throw new Error("empty");
@@ -1210,7 +1245,7 @@
 
       currentMessages.forEach(function(x){ if (x.id === id && !x.seen){ x.seen = true; } });
       renderMessages();
-      if (!m.seen && !isGuerrilla(account())){
+      if (!m.seen && !isGuerrilla(account()) && !isNexa(account())){
         authed("/messages/" + encodeURIComponent(id), {
           method:"PATCH", body:{ seen:true }, contentType:"application/merge-patch+json"
         }).then(function(){
@@ -1254,7 +1289,7 @@
   }
 
   els.loadMoreBtn.addEventListener("click", function(){
-    if (!account() || isGuerrilla(account())) return;
+    if (!account() || isGuerrilla(account()) || isNexa(account())) return;
     els.loadMoreBtn.disabled = true;
     els.loadMoreBtn.textContent = "Loading…";
     authed("/messages?page=" + (loadedPages + 1)).then(function(data){
@@ -1292,6 +1327,30 @@
   }
   els.copyBtn.addEventListener("click", copyAddress);
   els.address.addEventListener("click", copyAddress);
+  var GRABMAIL = "https://grabmail.io/api/v1";
+  function grabmail(path, opts){
+    opts = opts || {};
+    return fetch(GRABMAIL + path, { method: opts.method || "GET",
+      headers: { "Accept": "application/json" } })
+      .then(function(res){
+        return res.text().then(function(t){
+          var data = null;
+          try { data = t ? JSON.parse(t) : null; } catch(e){}
+          if (!res.ok) throw new Error("Inbox request failed (" + res.status + ")");
+          return data;
+        });
+      });
+  }
+  function mapGrabMessage(m){
+    return {
+      id: String(m.id),
+      from: { address: m.from || "", name: m.from_name || "" },
+      subject: m.subject || (m.preview || "").slice(0, 80),
+      intro: m.preview || "",
+      createdAt: m.date || new Date().toISOString(),
+      seen: !!m.seen
+    };
+  }
   els.refreshBtn.addEventListener("click", function(){ refreshInbox(true); });
   els.backBtn.addEventListener("click", function(){ closeReader(); refreshInbox(false); });
   els.otpCopy.addEventListener("click", function(){ if (openOtp) copyText(openOtp, t("otpCopied") + openOtp); });
@@ -1299,7 +1358,10 @@
   els.rDelete.addEventListener("click", function(){
     if (!openMessageId) return;
     var id = openMessageId;
-    var deleteMail = isGuerrilla(account())
+    var deleteMail = isNexa(account())
+      ? grabmail("/message/" + encodeURIComponent(id) +
+          "?mailbox=" + encodeURIComponent(account().address), { method: "DELETE" })
+      : isGuerrilla(account())
       ? guerrilla({ f: "del_email", "email_ids[]": id, sid_token: account().sid })
       : authed("/messages/" + encodeURIComponent(id), { method:"DELETE" });
     deleteMail.then(function(){
@@ -1338,7 +1400,7 @@
   });
   function openCustomPanel(){
     els.customPanel.className = "custom show";
-    if (!domains.length) fetchDomains().catch(ensureDomainOption);
+    if (!domains.length) ensureDomainOption();
     els.customPanel.scrollIntoView({ behavior:"smooth", block:"center" });
     setTimeout(function(){ els.customName.focus(); }, 350);
   }
@@ -1381,7 +1443,9 @@
     var acc = accounts[index];
     if (!acc) return Promise.resolve();
     var wasActive = index === active;
-    var serverDelete = isGuerrilla(acc)
+    var serverDelete = isNexa(acc)
+      ? Promise.resolve()
+      : isGuerrilla(acc)
       ? guerrilla({ f: "forget_me", email_addr: acc.address, sid_token: acc.sid })
       : authed("/accounts/" + encodeURIComponent(acc.id), { method:"DELETE" });
     return serverDelete.catch(function(){}).then(function(){
@@ -1680,7 +1744,7 @@
       '<div id="genList" style="margin-top:16px"></div>' +
       '<div class="modal-actions"><button class="btn btn-teal" id="genAgain" type="button">Generate new list</button>' +
       '<button class="btn btn-outline" id="genUse" type="button">Use first as my address</button></div>');
-    var domain = domains.length ? domains[0].domain : "guerrillamailblock.com";
+    var domain = OWN_DOMAIN;
     var first = "";
     function render(){
       var rows = [];
@@ -1802,14 +1866,14 @@
   applyLang();
 
   /* ---------- Start ---------- */
-  fetchDomains().catch(ensureDomainOption);
+  ensureDomainOption();
   if (account()){
     renderAddress();
     refreshInbox(true).catch(function(){});
     if (isGuerrilla(account())) rememberProvider("guerrilla");
     prepareSpare();
     // Verify the saved mail.tm account still exists; recreate if cleaned up.
-    if (!isGuerrilla(account())) authed("/me").catch(function(err){
+    if (!isGuerrilla(account()) && !isNexa(account())) authed("/me").catch(function(err){
       if (err.status === 404 || err.status === 401){
         accounts.splice(active, 1);
         active = accounts.length ? 0 : -1;
