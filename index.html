@@ -1047,6 +1047,18 @@
     if (isGuerrilla(account())){
       return guerrilla({ f: "get_email_list", offset: 0, sid_token: account().sid })
         .then(function(data){
+          if (location.search.indexOf("debug") !== -1){
+            var dbg = document.getElementById("debugLine");
+            if (!dbg){ dbg = document.createElement("div"); dbg.id = "debugLine";
+              dbg.style.cssText = "background:#111;color:#0f0;font:12px monospace;padding:8px;word-break:break-all";
+              document.body.insertBefore(dbg, document.body.firstChild); }
+            dbg.textContent = "DEBUG provider=" + account().provider +
+              " address=" + account().address +
+              " sidTail=" + String(account().sid || "").slice(-4) +
+              " apiEmail=" + (data && data.email) +
+              " listLen=" + ((data && data.list) || []).length +
+              " count=" + (data && data.count);
+          }
           var list = ((data && data.list) || []).map(mapGuerrillaMessage);
           var fresh = mergeMessages(list);
           totalMessages = Math.max(totalMessages, currentMessages.length);
