@@ -906,7 +906,8 @@
     return {
       id: String(m.mail_id),
       from: parseFrom(decodeEntities(m.mail_from || "").trim()),
-      subject: decodeEntities(m.mail_subject || "").trim(),
+      subject: decodeEntities(m.mail_subject || "").trim() ||
+        stripHtml(m.mail_excerpt || "").trim().split("\n")[0].slice(0, 80),
       intro: stripHtml(m.mail_excerpt || "").trim(),
       createdAt: ts ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
       seen: m.mail_read === true || m.mail_read === 1 || m.mail_read === "1"
@@ -1044,7 +1045,7 @@
       if (manual) toast("Could not refresh inbox. Check your connection.", true);
     };
     if (isGuerrilla(account())){
-      return guerrilla({ f: "check_email", seq: 0, sid_token: account().sid })
+      return guerrilla({ f: "get_email_list", offset: 0, sid_token: account().sid })
         .then(function(data){
           var list = ((data && data.list) || []).map(mapGuerrillaMessage);
           var fresh = mergeMessages(list);
@@ -1085,7 +1086,8 @@
             var ts = parseInt(m.mail_timestamp, 10);
             return {
               from: parseFrom(decodeEntities(m.mail_from || "").trim()),
-              subject: decodeEntities(m.mail_subject || "").trim(),
+              subject: decodeEntities(m.mail_subject || "").trim() ||
+                stripHtml(m.mail_body || "").trim().split("\n")[0].slice(0, 80),
               createdAt: ts ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
               text: stripHtml(m.mail_body || ""),
               html: m.mail_body ? [m.mail_body] : [],
