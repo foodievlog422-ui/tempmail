@@ -9,325 +9,389 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M12 20h40a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Cpath d='M12 22l20 14 20-14' stroke='%230f766e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root{
-    --ink:#17211d; --muted:#5d6b64; --line:#e2e8e3; --bg:#f5f7f5;
-    --card:#ffffff; --accent:#0f766e; --accent-dark:#0b5c55;
-    --accent-soft:#e6f4f1; --danger:#b42318; --danger-soft:#fdf0ef;
-    --amber:#b54708; --amber-soft:#fff6e8; --radius:16px;
-    --shadow:0 1px 2px rgba(23,33,29,.05),0 8px 24px rgba(23,33,29,.06);
+    --navy:#1e1f2c; --navy2:#2a2b39; --dash:#3a3b4c; --teal:#00bfa0;
+    --teal-dark:#00a389; --yellow:#f2f200; --page:#f2f4f7; --btn:#f0f2f5;
+    --muted:#8a8b99; --body:#5a5e6b; --ink:#1e222b; --line:#e4e7ec;
+    --danger:#d92d20; --amber:#b54708; --amber-soft:#fff6e8;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    background:var(--bg); color:var(--ink); line-height:1.55;
-    -webkit-font-smoothing:antialiased;
+    background:var(--page);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;
   }
   button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
   input,select{font:inherit;color:inherit}
-  .wrap{max-width:880px;margin:0 auto;padding:0 16px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  .narrow{max-width:760px;margin:0 auto;padding:0 16px}
 
-  header{
-    position:sticky;top:0;z-index:20;background:rgba(245,247,245,.92);
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  /* ---------- Dark hero ---------- */
+  .hero{background:var(--navy);color:#fff;padding-bottom:44px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:76px}
+  .top-side{display:flex;align-items:center;gap:10px;flex:1}
+  .top-side.right{justify-content:flex-end}
+  .store-badge{
+    display:inline-flex;align-items:center;gap:7px;border:1px solid #45465a;border-radius:10px;
+    padding:7px 12px;font-size:12.5px;font-weight:600;color:#d7d8e0;text-decoration:none;white-space:nowrap;
   }
-  .header-in{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
-  .logo-mark{
-    width:34px;height:34px;border-radius:9px;background:var(--accent);
-    display:flex;align-items:center;justify-content:center;flex:none;
+  .store-badge svg{width:16px;height:16px}
+  .logo{font-size:27px;font-weight:900;letter-spacing:.01em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+  .logo .mark{width:34px;height:34px;flex:none}
+  .logo .w{color:#fff}.logo .t{color:var(--teal)}
+  .pill-btn{border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;white-space:nowrap}
+  .pill-dark{background:#2c2d3b;color:#fff}
+  .pill-yellow{background:var(--yellow);color:#111}
+  @media(max-width:760px){
+    .store-badge{display:none}
+    .pill-dark{display:none}
+    .logo{font-size:22px}
+    .topbar{height:64px}
   }
-  .logo-mark svg{width:20px;height:20px}
-  .logo span span{color:var(--accent)}
-  .header-note{font-size:13px;color:var(--muted);display:none}
-  @media(min-width:640px){.header-note{display:block}}
 
-  .hero{padding:34px 0 8px;text-align:center}
-  .hero h1{font-size:clamp(28px,6vw,42px);letter-spacing:-.03em;line-height:1.12;font-weight:800}
-  .hero p{color:var(--muted);max-width:560px;margin:12px auto 0;font-size:16px}
-  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-  .badge{
-    font-size:13px;font-weight:600;color:var(--accent-dark);background:var(--accent-soft);
-    border:1px solid #cfe8e2;padding:5px 12px;border-radius:999px;
+  .dash-box{
+    max-width:580px;margin:26px auto 0;border:2px dashed var(--dash);border-radius:6px;
+    padding:26px 22px 30px;text-align:center;
   }
-
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .address-card{margin-top:26px;padding:22px}
-  .label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .address-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-  .address-box{
-    flex:1 1 240px;display:flex;align-items:center;gap:10px;min-width:0;
-    background:var(--bg);border:1.5px dashed #c3d2c9;border-radius:12px;padding:13px 16px;
+  .dash-box h1{font-family:var(--mono);font-size:clamp(16px,4.6vw,19px);font-weight:700;color:#fff}
+  .address-line{display:flex;align-items:center;gap:12px;margin-top:20px;justify-content:center}
+  .address-pill{
+    flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--navy2);
+    border-radius:999px;padding:6px 6px 6px 22px;height:56px;
   }
-  .dot{width:9px;height:9px;border-radius:50%;background:#12b76a;flex:none;box-shadow:0 0 0 4px #e3f6ec}
-  .dot.busy{background:#f79009;box-shadow:0 0 0 4px #fef0dc}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none}
+  .dot.busy{background:#f79009}
   #address{
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:clamp(15px,4.4vw,19px);font-weight:700;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;
+    flex:1;min-width:0;text-align:left;color:#fff;font-size:clamp(14.5px,4.2vw,17px);
+    font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    font-weight:700;font-size:15px;padding:13px 20px;border-radius:12px;
-    transition:background .15s,transform .05s;white-space:nowrap;
+  .qr-btn{
+    width:44px;height:44px;border-radius:50%;background:#55565f;flex:none;
+    display:flex;align-items:center;justify-content:center;color:#fff;
   }
-  .btn:active{transform:scale(.98)}
-  .btn-primary{background:var(--accent);color:#fff}
-  .btn-primary:hover{background:var(--accent-dark)}
-  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
-  .btn-ghost:hover{border-color:#c3d2c9;background:var(--bg)}
-  .btn-danger{background:#fff;border:1.5px solid #f3c6c2;color:var(--danger)}
-  .btn-danger:hover{background:var(--danger-soft)}
-  .btn[disabled]{opacity:.55;pointer-events:none}
-  .btn svg{width:17px;height:17px;flex:none}
-  @media(max-width:560px){#copyBtn{flex:1}}
-  .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-  .actions .btn{flex:1 1 auto}
-  .hint{font-size:13.5px;color:var(--muted);margin-top:14px}
-  .hint strong{color:var(--ink)}
-
-  .accounts{display:none;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .qr-btn svg{width:21px;height:21px}
+  .copy-circle{
+    width:52px;height:52px;border-radius:50%;background:var(--teal);flex:none;color:#fff;
+    display:flex;align-items:center;justify-content:center;transition:background .15s;
+  }
+  .copy-circle:hover{background:var(--teal-dark)}
+  .copy-circle svg{width:23px;height:23px}
+  .copy-circle[disabled]{opacity:.5;pointer-events:none}
+  .qr-panel{display:none;margin-top:18px}
+  .qr-panel.show{display:block}
+  .qr-panel img{background:#fff;padding:10px;border-radius:12px;width:190px;height:190px}
+  .qr-panel p{color:var(--muted);font-size:13px;margin-top:8px;font-family:var(--mono)}
+  .hero-note{
+    max-width:540px;margin:24px auto 0;text-align:center;color:var(--muted);
+    font-family:var(--mono);font-size:13px;line-height:1.7;padding:0 16px;
+  }
+  .accounts{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;padding:0 16px}
   .accounts.show{display:flex}
   .chip{
-    font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;
-    border:1.5px solid var(--line);background:#fff;color:var(--muted);
-    font-family:ui-monospace,Menlo,Consolas,monospace;max-width:100%;
+    font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;border:1.5px solid var(--dash);
+    background:var(--navy2);color:var(--muted);font-family:var(--mono);max-width:100%;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
-  .chip.active{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-soft)}
+  .chip.active{border-color:var(--teal);color:var(--teal)}
 
-  .custom{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .custom{display:none;max-width:580px;margin:18px auto 0;background:var(--navy2);border-radius:14px;padding:20px;text-align:left}
   .custom.show{display:block}
-  .custom-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .custom .label{font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+  .custom-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   .custom-row input{
-    flex:1 1 160px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;outline:none;min-width:0;
+    flex:1 1 150px;min-width:0;padding:12px 14px;border:1.5px solid var(--dash);border-radius:10px;
+    background:var(--navy);color:#fff;outline:none;
   }
-  .custom-row input:focus{border-color:var(--accent)}
-  .custom-row select{
-    padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;max-width:100%;
+  .custom-row input:focus{border-color:var(--teal)}
+  .custom-row select{padding:12px;border:1.5px solid var(--dash);border-radius:10px;background:var(--navy);color:#fff;max-width:100%}
+  .custom-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;
+    font-size:15px;padding:12px 20px;border-radius:999px;transition:background .15s,transform .05s;white-space:nowrap;
   }
-  .field-error{color:var(--danger);font-size:13.5px;margin-top:8px;display:none}
+  .btn:active{transform:scale(.98)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-teal:hover{background:var(--teal-dark)}
+  .btn-outline{background:transparent;border:1.5px solid var(--dash);color:#fff}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .field-error{color:#ff8a80;font-size:13.5px;margin-top:10px;display:none}
 
-  .inbox-card{margin-top:18px;overflow:hidden}
-  .inbox-head{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+  /* ---------- White action strip ---------- */
+  .strip{background:#fff;box-shadow:0 6px 18px rgba(30,34,43,.10);padding:22px 0}
+  .strip-in{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+  .strip-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--btn);
+    color:#111;font-weight:700;font-size:16px;border-radius:999px;padding:14px 34px;min-width:158px;
+    box-shadow:0 2px 6px rgba(30,34,43,.08);transition:background .15s,transform .05s;
   }
-  .inbox-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
-  .count{
-    background:var(--accent);color:#fff;font-size:12.5px;font-weight:800;
-    min-width:24px;height:24px;padding:0 7px;border-radius:999px;
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-  .inbox-tools{display:flex;align-items:center;gap:12px}
-  .auto{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
-  .auto .pulse{width:8px;height:8px;border-radius:50%;background:#12b76a;animation:pulse 2s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,183,106,.45)}70%{box-shadow:0 0 0 7px rgba(18,183,106,0)}100%{box-shadow:0 0 0 0 rgba(18,183,106,0)}}
-  .refresh-btn{
-    display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;
-    color:var(--accent-dark);background:var(--accent-soft);padding:9px 15px;border-radius:10px;
-  }
-  .refresh-btn svg{width:15px;height:15px}
-  .refresh-btn.spinning svg{animation:spin .8s linear infinite}
+  .strip-btn:hover{background:#e6eaef}
+  .strip-btn:active{transform:scale(.98)}
+  .strip-btn svg{width:19px;height:19px}
+  .strip-btn.spinning svg{animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:480px){
+    .dash-box{padding:22px 14px 24px}
+    .address-pill{padding-left:14px}
+    #address{font-size:13.5px}
+    .copy-circle{width:46px;height:46px}
+  }
+  @media(max-width:720px){
+    .strip-in{gap:12px;padding:0 16px}
+    .strip-btn{flex:1 1 40%;min-width:0;padding:13px 10px;font-size:15px}
+  }
 
-  .empty{padding:52px 24px;text-align:center;color:var(--muted)}
-  .empty svg{width:52px;height:52px;margin-bottom:14px;opacity:.5}
-  .empty h3{color:var(--ink);font-size:18px;margin-bottom:6px}
-  .empty p{font-size:14.5px;max-width:380px;margin:0 auto}
+  /* ---------- Inbox ---------- */
+  .inbox-card{
+    background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(30,34,43,.07);
+    margin-top:34px;overflow:hidden;border:1px solid var(--line);
+  }
+  .inbox-head{
+    background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr 1.4fr auto;
+    align-items:center;padding:0 24px;height:64px;font-family:var(--mono);
+    font-weight:700;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .inbox-head .count{
+    background:var(--teal);color:#fff;font-size:12px;min-width:23px;height:23px;padding:0 7px;
+    border-radius:999px;display:inline-flex;align-items:center;justify-content:center;margin-left:10px;vertical-align:2px;
+  }
+  .auto-note{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;padding:10px 16px 0}
+  .empty{padding:56px 24px 64px;text-align:center}
+  .empty svg{width:110px;height:110px;margin-bottom:20px}
+  .empty h3{font-family:var(--mono);font-size:17px;color:#3c414d;font-weight:700}
+  .empty p{color:#9aa3b2;font-size:14.5px;margin-top:7px}
 
   .msg{
-    display:flex;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);
-    cursor:pointer;text-align:left;width:100%;align-items:flex-start;background:#fff;
+    display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px;align-items:center;width:100%;
+    text-align:left;padding:16px 24px;border-bottom:1px solid var(--line);background:#fff;
   }
   .msg:last-child{border-bottom:none}
-  .msg:hover{background:#fafcfa}
-  .avatar{
-    width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;
-    justify-content:center;font-weight:800;font-size:16px;color:#fff;background:var(--accent);
+  .msg:hover{background:#f8fafc}
+  .msg-from{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:9px;min-width:0}
+  .msg-from .unread{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none}
+  .msg.seen .msg-from,.msg.seen .msg-subject{font-weight:500;color:var(--body)}
+  .msg-subject{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-intro{display:block;color:#9aa3b2;font-size:13.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-view{display:flex;align-items:center;gap:10px;color:#9aa3b2;font-size:13px;white-space:nowrap}
+  .msg-view .arrow{
+    width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;
   }
-  .msg-main{flex:1;min-width:0}
-  .msg-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-  .msg-from{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .msg-time{font-size:12.5px;color:var(--muted);flex:none}
-  .msg-subject{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-  .msg.seen .msg-from,.msg.seen .msg-subject{font-weight:500;color:var(--muted)}
-  .msg-intro{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .unread{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:16px}
   .otp-chip{
-    display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:13px;font-weight:800;
-    background:var(--amber-soft);color:var(--amber);border:1px solid #f6ddba;
-    padding:4px 11px;border-radius:999px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;
+    display:inline-flex;margin-top:6px;font-size:12.5px;font-weight:800;background:var(--amber-soft);
+    color:var(--amber);border:1px solid #f6ddba;padding:3px 10px;border-radius:999px;
+    font-family:var(--mono);letter-spacing:.06em;
   }
+  @media(max-width:640px){
+    .inbox-head{grid-template-columns:1fr auto;padding:0 18px}
+    .inbox-head .h-subject{display:none}
+    .msg{grid-template-columns:1fr auto;padding:15px 18px}
+    .msg-subject-wrap{grid-column:1 / -1;order:3}
+    .msg-view .time{display:none}
+  }
+  #loadMoreWrap{display:none;padding:18px 20px;text-align:center;border-top:1px solid var(--line)}
+  .load-btn{background:var(--btn);font-weight:700;border-radius:999px;padding:12px 26px}
+  .hint{font-size:13.5px;color:var(--body);margin-top:10px}
 
+  /* ---------- Reader ---------- */
   .reader{display:none}
   .reader.show{display:block}
-  .reader-head{padding:18px 20px;border-bottom:1px solid var(--line)}
-  .back-btn{font-weight:700;color:var(--accent-dark);font-size:14.5px;display:inline-flex;gap:6px;align-items:center;margin-bottom:14px}
-  .reader h2{font-size:21px;letter-spacing:-.01em;line-height:1.3;word-break:break-word}
-  .reader-meta{color:var(--muted);font-size:14px;margin-top:8px;word-break:break-word}
+  .reader-head{padding:20px 24px;border-bottom:1px solid var(--line)}
+  .back-btn{font-weight:700;color:var(--teal-dark);font-size:14.5px;margin-bottom:14px;display:inline-flex;gap:6px}
+  .reader h2{font-size:21px;line-height:1.3;word-break:break-word}
+  .reader-meta{color:var(--body);font-size:14px;margin-top:8px;word-break:break-word}
   .reader-meta strong{color:var(--ink)}
   .reader-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-  .reader-actions .btn{padding:10px 16px;font-size:14px}
+  .reader-actions .btn{padding:10px 18px;font-size:14px}
+  .btn-grey{background:var(--btn);color:var(--ink)}
+  .btn-danger{background:#fdf0ef;color:var(--danger)}
   .otp-banner{
-    display:none;margin:18px 20px 0;padding:16px;border-radius:12px;
-    background:var(--amber-soft);border:1px solid #f6ddba;
-    align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    display:none;margin:18px 24px 0;padding:16px;border-radius:12px;background:var(--amber-soft);
+    border:1px solid #f6ddba;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   }
   .otp-banner.show{display:flex}
-  .otp-banner .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;font-weight:800;letter-spacing:.18em;color:var(--amber)}
+  .otp-banner .code{font-family:var(--mono);font-size:28px;font-weight:800;letter-spacing:.18em;color:var(--amber)}
   .otp-banner .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--amber)}
-  .reader-body{padding:20px}
+  .reader-body{padding:22px 24px}
   .reader-body iframe{width:100%;border:none;min-height:320px;background:#fff}
   .reader-body pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:15px}
-  .attachments{padding:0 20px 20px;display:none}
+  .attachments{padding:0 24px 22px;display:none}
   .attachments.show{display:block}
-  .attachments .label{margin-bottom:10px}
+  .attachments .label{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--body);margin-bottom:10px}
   .att{
-    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
-    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff;font-weight:600;
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);
+    border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff;font-weight:600;
   }
-  .att:hover{background:var(--bg)}
-  .att small{color:var(--muted);font-weight:500;margin-left:auto;flex:none}
+  .att small{color:var(--body);font-weight:500;margin-left:auto;flex:none}
 
-  .steps{display:grid;gap:14px;margin:44px 0 8px}
-  @media(min-width:720px){.steps{grid-template-columns:repeat(3,1fr)}}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-  .step-num{
-    width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);
-    font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  /* ---------- Article ---------- */
+  .article{padding:52px 0 8px}
+  .article h2{font-size:clamp(26px,5.4vw,36px);letter-spacing:-.02em;text-align:center;line-height:1.2}
+  .article .lead{text-align:center;color:var(--body);max-width:620px;margin:16px auto 0;font-size:16px}
+  .cards{display:grid;gap:16px;margin:38px 0 10px}
+  @media(min-width:680px){.cards{grid-template-columns:1fr 1fr}}
+  .fcard{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(30,34,43,.07);padding:24px;border:1px solid var(--line)}
+  .fcard .ic{
+    width:46px;height:46px;border-radius:12px;background:#e0f7f2;color:var(--teal-dark);
+    display:flex;align-items:center;justify-content:center;margin-bottom:14px;
   }
-  .step h3{font-size:16.5px;margin-bottom:6px}
-  .step p{color:var(--muted);font-size:14.5px}
-
-  .faq{margin:40px 0 10px}
-  .faq h2{font-size:24px;letter-spacing:-.02em;margin-bottom:16px;text-align:center}
-  .faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:4px 20px}
-  .faq summary{font-weight:700;cursor:pointer;padding:14px 0;list-style:none}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq details p{color:var(--muted);font-size:15px;padding-bottom:16px}
-
+  .fcard .ic svg{width:24px;height:24px}
+  .fcard h3{font-size:17px;margin-bottom:7px}
+  .fcard p{color:var(--body);font-size:14.5px}
+  .prose{margin-top:44px}
+  .prose h3{font-size:23px;letter-spacing:-.01em;margin:34px 0 12px}
+  .prose p{color:var(--body);font-size:15.5px;margin-bottom:14px}
+  .prose ul{color:var(--body);font-size:15.5px;margin:0 0 16px 22px}
+  .prose li{margin-bottom:8px}
+  .prose strong{color:var(--ink)}
   .warn{
-    margin-top:26px;background:var(--amber-soft);border:1px solid #f6ddba;color:#7a3a06;
-    border-radius:14px;padding:16px 20px;font-size:14.5px;
+    margin-top:34px;background:var(--amber-soft);border:1px solid #f6ddba;color:#7a3a06;
+    border-radius:12px;padding:16px 20px;font-size:14.5px;
   }
-  footer{margin-top:48px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px;text-align:center}
-  footer .flogo{font-weight:800;color:var(--ink);font-size:16px;margin-bottom:6px}
-  footer .flogo span{color:var(--accent)}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--navy);color:#fff;margin-top:64px;padding:42px 0 36px;text-align:center}
+  .foot-logo{font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:9px}
+  .foot-logo .mark{width:30px;height:30px}
+  .foot-logo .t{color:var(--teal)}
+  .foot-nav{display:flex;justify-content:center;gap:8px 26px;flex-wrap:wrap;margin-top:26px}
+  .foot-nav a{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+  .foot-nav a:hover{color:var(--teal)}
+  .foot-note{color:var(--muted);font-size:13px;margin-top:24px;line-height:1.8}
+  .lang-btn{border:1.5px solid var(--dash);color:#fff;border-radius:999px;padding:8px 20px;font-weight:700;margin-top:18px}
 
   .toast{
-    position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:50;
-    background:var(--ink);color:#fff;font-weight:600;font-size:14.5px;
-    padding:13px 22px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);
-    transition:transform .25s ease;max-width:calc(100vw - 32px);text-align:center;
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:50;background:var(--ink);
+    color:#fff;font-weight:600;font-size:14.5px;padding:13px 22px;border-radius:12px;
+    box-shadow:0 12px 32px rgba(0,0,0,.25);transition:transform .25s ease;
+    max-width:calc(100vw - 32px);text-align:center;
   }
   .toast.show{transform:translate(-50%,0)}
   .toast.error{background:var(--danger)}
 </style>
+
 </head>
 <body>
 
-<header>
-  <div class="wrap header-in">
-    <div class="logo">
-      <span class="logo-mark"><svg viewBox="0 0 64 64" fill="none"><path d="M10 18h44a2 2 0 0 1 2 2v24a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V20a2 2 0 0 1 2-2z" fill="#fff"/><path d="M10 21l22 15 22-15" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span>Temp<span>Mail</span></span>
-    </div>
-    <div class="header-note">Free temporary email — no sign-up</div>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="hero">
-    <h1>Your temporary email<br>is ready</h1>
-    <p>Use this address for sign-ups, OTPs and verification links. Your real inbox stays private and spam-free.</p>
-    <div class="badges">
-      <span class="badge">100% Free</span>
-      <span class="badge">No registration</span>
-      <span class="badge">Instant inbox</span>
-      <span class="badge">Up to 1,300 mails kept</span>
-    </div>
-  </section>
-
-  <section class="card address-card" aria-label="Your temporary email address">
-    <div class="label">Your temporary email address</div>
-    <div class="address-row">
-      <div class="address-box">
-        <span class="dot busy" id="statusDot"></span>
-        <span id="address">Creating your address…</span>
+<section class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="top-side">
+        <span class="store-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.38 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.07-4.6ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>App Store</span>
+        <span class="store-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3 13.7 12 3.6 21.7c-.37-.33-.6-.92-.6-1.7V4c0-.78.23-1.37.6-1.7Zm11.5 8.1L5.4 1.7l11.6 6.6-1.9 2.1Zm0 3.2 1.9 2.1-11.6 6.6 9.7-8.7Zm3.4-2.6c.9.5.9 1.5 0 2l-2.2 1.3-2-2.3 2-2.3 2.2 1.3Z"/></svg>Google Play</span>
       </div>
-      <button class="btn btn-primary" id="copyBtn" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-        Copy
-      </button>
+      <div class="logo">
+        <svg class="mark" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#00bfa0"/><path d="M12 20h40a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z" fill="#fff"/><path d="M12 22l20 14 20-14" stroke="#00a389" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><span class="w">TEMP</span><span class="t">MAIL</span></span>
+      </div>
+      <div class="top-side right">
+        <button class="pill-btn pill-dark" id="virtualBtn" type="button">Virtual Number 📲</button>
+        <button class="pill-btn pill-yellow" id="premiumBtn" type="button">Premium</button>
+      </div>
     </div>
+
+    <div class="dash-box">
+      <h1>Your Temporary Email Address</h1>
+      <div class="address-line">
+        <div class="address-pill">
+          <span class="dot busy" id="statusDot"></span>
+          <span id="address">Creating your address…</span>
+          <button class="qr-btn" id="qrBtn" type="button" aria-label="Show QR code">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+          </button>
+        </div>
+        <button class="copy-circle" id="copyCircle" type="button" aria-label="Copy email address" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        </button>
+      </div>
+      <div class="qr-panel" id="qrPanel">
+        <img id="qrImg" alt="QR code of your temporary email address">
+        <p>Scan to copy this address on another device</p>
+      </div>
+    </div>
+
+    <p class="hero-note">Keep spam and advertising mailings out of your real mailbox. TempMail gives you a temporary, anonymous and completely free disposable email address in one tap.</p>
 
     <div class="accounts" id="accounts"></div>
 
-    <div class="actions">
-      <button class="btn btn-ghost" id="newBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        New address
-      </button>
-      <button class="btn btn-ghost" id="customBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        Custom name
-      </button>
-      <button class="btn btn-danger" id="deleteBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-        Delete
-      </button>
-    </div>
-
     <div class="custom" id="customPanel">
-      <div class="label">Create address with your own name</div>
+      <div class="label">Change your email address</div>
       <div class="custom-row">
-        <input id="customName" type="text" placeholder="e.g. rahul.sharma" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+        <input id="customName" type="text" placeholder="e.g. anov" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
         <select id="customDomain" aria-label="Domain"></select>
-        <button class="btn btn-primary" id="customCreate">Create</button>
+        <button class="btn btn-teal" id="customCreate" type="button">Create</button>
       </div>
       <div class="field-error" id="customError"></div>
+      <div class="custom-actions">
+        <button class="btn btn-outline" id="newBtn" type="button">Random new address</button>
+      </div>
     </div>
+  </div>
+</section>
 
-    <p class="hint">This address is saved in <strong>this browser</strong>, so your inbox is still here when you come back. It can <strong>receive</strong> mail only — you cannot send mail from it.</p>
-  </section>
+<div class="strip">
+  <div class="wrap strip-in">
+    <button class="strip-btn" id="copyBtn" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      Copy
+    </button>
+    <button class="strip-btn" id="refreshBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+      Refresh
+    </button>
+    <button class="strip-btn" id="customBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      Change
+    </button>
+    <button class="strip-btn" id="deleteBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      Delete
+    </button>
+  </div>
+</div>
 
-  <section class="card inbox-card" aria-label="Inbox">
+<main class="narrow">
+  <section class="inbox-card" aria-label="Inbox">
     <div id="listView">
       <div class="inbox-head">
-        <div class="inbox-title">Inbox <span class="count" id="count">0</span></div>
-        <div class="inbox-tools">
-          <span class="auto"><span class="pulse"></span>Auto-refresh</span>
-          <button class="refresh-btn" id="refreshBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
-            Refresh
-          </button>
-        </div>
+        <span>Sender<span class="count" id="count">0</span></span>
+        <span class="h-subject">Subject</span>
+        <span>View</span>
       </div>
+      <div class="auto-note">Auto-refresh is on — new mail appears here by itself · inbox keeps up to 1,300 mails</div>
       <div id="messages"></div>
-      <div id="loadMoreWrap" style="display:none;padding:16px 20px;text-align:center;border-top:1px solid var(--line)">
-        <button class="btn btn-ghost" id="loadMoreBtn">Load older mail</button>
-        <div class="hint" id="loadMoreHint" style="margin-top:10px"></div>
-      </div>
       <div class="empty" id="empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-        <h3>Waiting for mail…</h3>
-        <p>Copy your address above and use it anywhere. New mail will appear here automatically, usually within a few seconds.</p>
+        <svg viewBox="0 0 120 120" fill="none" stroke="#c3ccd9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 14a46 46 0 1 1-32.5 13.5" stroke-dasharray="2 7"/>
+          <path d="M24 14v16h16"/>
+          <rect x="34" y="44" width="52" height="36" rx="5" fill="#f2f4f7"/>
+          <path d="m36 48 24 17 24-17"/>
+        </svg>
+        <h3>Your inbox is empty</h3>
+        <p>Waiting for incoming emails</p>
+      </div>
+      <div id="loadMoreWrap">
+        <button class="load-btn" id="loadMoreBtn" type="button">Load older mail</button>
+        <div class="hint" id="loadMoreHint"></div>
       </div>
     </div>
 
     <div class="reader" id="reader">
+      <div class="inbox-head">
+        <button id="backBtn" type="button" style="color:#fff;font:inherit;text-align:left">&lt; Back to list</button>
+        <span class="h-subject"></span>
+        <span></span>
+      </div>
       <div class="reader-head">
-        <button class="back-btn" id="backBtn">← Back to inbox</button>
         <h2 id="rSubject"></h2>
         <div class="reader-meta" id="rMeta"></div>
         <div class="reader-actions">
-          <button class="btn btn-ghost" id="rCopyCode" style="display:none">Copy code</button>
-          <button class="btn btn-danger" id="rDelete">Delete mail</button>
+          <button class="btn btn-teal" id="rCopyCode" type="button" style="display:none">Copy code</button>
+          <button class="btn btn-danger" id="rDelete" type="button">Delete</button>
         </div>
       </div>
       <div class="otp-banner" id="otpBanner">
         <div><div class="lbl">Verification code</div><div class="code" id="otpCode"></div></div>
-        <button class="btn btn-primary" id="otpCopy">Copy code</button>
+        <button class="btn btn-teal" id="otpCopy" type="button">Copy code</button>
       </div>
       <div class="reader-body" id="rBody"></div>
       <div class="attachments" id="rAttachments">
@@ -337,30 +401,79 @@
     </div>
   </section>
 
-  <section class="steps">
-    <div class="step"><div class="step-num">1</div><h3>Copy your address</h3><p>Your temporary address is created automatically. Tap Copy — no sign-up, no password.</p></div>
-    <div class="step"><div class="step-num">2</div><h3>Use it anywhere</h3><p>Paste it on any website or app that asks for an email — trials, downloads, sign-ups.</p></div>
-    <div class="step"><div class="step-num">3</div><h3>Read mail here</h3><p>OTPs and verification links land in the inbox above. Delete the address when you are done.</p></div>
-  </section>
+  <section class="article">
+    <h2>What is Disposable Temporary E-mail?</h2>
+    <p class="lead">A disposable email address is a throwaway inbox you can use for a few minutes or a few days — for sign-ups, OTPs and verification links — without ever exposing your real email address to spam.</p>
 
-  <div class="warn"><strong>Stay safe:</strong> never use a temporary address for your bank, main social accounts, or anything you may need to recover later. Anyone who gets access to this browser can read this inbox.</div>
+    <div class="cards">
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+        <h3>Instant, no sign-up</h3>
+        <p>Your address is ready the moment the page opens. No registration, no password, no personal details.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>OTP &amp; verification ready</h3>
+        <p>Verification codes are detected automatically and shown big, with one-tap copy, so sign-ups take seconds.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg></div>
+        <h3>Spam stays away</h3>
+        <p>Give websites this address instead of your real one. When the spam starts, delete it and make a fresh one.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></div>
+        <h3>Your own name</h3>
+        <p>Tap Change to create a short address with a name you choose — like anov@… — or generate a random one.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div>
+        <h3>1,300 mails kept</h3>
+        <p>The inbox holds up to 1,300 mails and refreshes by itself. Your address is saved in this browser for your next visit.</p>
+      </div>
+      <div class="fcard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg></div>
+        <h3>Unlimited addresses</h3>
+        <p>Make as many addresses as you want and switch between them. Each one is separate and private to your browser.</p>
+      </div>
+    </div>
 
-  <section class="faq">
-    <h2>Common questions</h2>
-    <details><summary>Is TempMail really free?</summary><p>Yes. Creating addresses and receiving mail is completely free, with no registration and no limits on how many addresses you make.</p></details>
-    <details><summary>How many mails can my inbox hold?</summary><p>Your inbox shows up to 1,300 mails — tap “Load older mail” to go further back. And there is no limit on addresses: make a fresh short address like anov@… whenever you need one.</p></details>
-    <details><summary>How long does my address last?</summary><p>Your address stays saved in this browser until you delete it. The mail service may clean up inactive addresses after a long time, so treat it as temporary — do not store important mail here.</p></details>
-    <details><summary>Can I send email from this address?</summary><p>No. TempMail is receive-only, which is exactly what you need for OTPs, verification links and sign-up confirmations.</p></details>
-    <details><summary>Can I choose my own address name?</summary><p>Yes — tap “Custom name”, type the name you want, pick a domain and create it. If the name is already taken, try a slightly different one.</p></details>
-    <details><summary>What if a website rejects my address?</summary><p>Some websites block known temporary domains. Tap “New address” to get a fresh one, or pick a different domain with “Custom name”, and try again.</p></details>
-    <details><summary>Is my inbox private?</summary><p>Your address and its key are stored only in your own browser. Other visitors get their own separate addresses and cannot see your mail.</p></details>
+    <div class="prose">
+      <h3>Why would you need a temporary email address?</h3>
+      <p>Almost every app and website asks for an email address before it lets you in. Each time you hand over your real address, you risk more spam, more promotional mail, and your address ending up in a leaked database. A temporary address breaks that link: the website gets a working inbox, and your real mailbox stays untouched.</p>
+      <ul>
+        <li><strong>Free trials and downloads</strong> — sign up without committing your real inbox.</li>
+        <li><strong>Store offers and loyalty cards</strong> — get the coupon, skip the daily promotions.</li>
+        <li><strong>Testing your own app</strong> — create dummy accounts quickly with fresh addresses.</li>
+        <li><strong>One-time verification</strong> — receive the OTP, copy the code, and move on.</li>
+      </ul>
+
+      <h3>How to use TempMail</h3>
+      <p>Copy the address at the top of this page and paste it wherever an email is asked for. Keep this tab open — incoming mail appears in the inbox automatically, usually within a few seconds. Tap a mail to read it, copy the verification code if there is one, and when you are done, press Delete to destroy the address and its inbox forever.</p>
+      <p>Want a name of your own? Press <strong>Change</strong>, type a short name, pick a domain and create it. Pressing Change also lets you generate a completely random new address.</p>
+
+      <h3>How long does the address last?</h3>
+      <p>Your address is saved in this browser, so it is still here when you come back. It stays yours until you delete it, although the mail service may clean up addresses that sit unused for a very long time. Treat it as temporary: it is perfect for sign-ups and codes, but never use it for your bank, your main social accounts, or anything you may need to recover later.</p>
+
+      <div class="warn"><strong>Stay safe:</strong> anyone who can open this browser can read this inbox. TempMail can receive mail only — you cannot send mail from a temporary address.</div>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="flogo">Temp<span>Mail</span></div>
-    <p>Free temporary email for OTPs, sign-ups and spam-free browsing.<br>Mail delivery powered by the mail.tm API.</p>
+    <div class="foot-logo">
+      <svg class="mark" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#00bfa0"/><path d="M12 20h40a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z" fill="#fff"/><path d="M12 22l20 14 20-14" stroke="#00a389" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><span>TEMP</span><span class="t">MAIL</span></span>
+    </div>
+    <nav class="foot-nav">
+      <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Home</a>
+      <a href="#" id="footChange">Change email</a>
+      <a href="#" id="footRefresh">Refresh inbox</a>
+      <a href="#" id="footDelete">Delete email</a>
+    </nav>
+    <p class="foot-note">Free temporary email for OTPs, sign-ups and spam-free browsing.<br>Mail delivery powered by the mail.tm API.</p>
+    <button class="lang-btn" type="button">EN</button>
   </div>
 </footer>
 
@@ -378,7 +491,7 @@
    "customName","customDomain","customCreate","customError","accounts","messages",
    "empty","count","refreshBtn","listView","reader","backBtn","rSubject","rMeta",
    "rBody","rDelete","rCopyCode","otpBanner","otpCode","otpCopy","rAttachments",
-   "attList","toast","loadMoreWrap","loadMoreBtn","loadMoreHint"].forEach(function(id){ els[id] = document.getElementById(id); });
+   "attList","toast","loadMoreWrap","loadMoreBtn","loadMoreHint","copyCircle","qrBtn","qrPanel","qrImg","virtualBtn","premiumBtn","footChange","footRefresh","footDelete"].forEach(function(id){ els[id] = document.getElementById(id); });
 
   var accounts = loadAccounts();   // [{address,password,token,id}]
   var active = accounts.length ? 0 : -1;
@@ -536,11 +649,13 @@
     els.statusDot.className = "dot" + (busy ? " busy" : "");
     if (text) els.address.textContent = text;
     els.copyBtn.disabled = busy || !account();
+    els.copyCircle.disabled = busy || !account();
   }
   function renderAddress(){
     var acc = account();
     els.address.textContent = acc ? acc.address : "Creating your address…";
     els.copyBtn.disabled = !acc;
+    els.copyCircle.disabled = !acc;
     els.statusDot.className = "dot" + (acc ? "" : " busy");
     if (accounts.length > 1){
       els.accounts.className = "accounts show";
@@ -575,15 +690,11 @@
       var from = (m.from && (m.from.name || m.from.address)) || "Unknown sender";
       var otp = findOtp((m.subject||"") + " " + (m.intro||""));
       return '<button class="msg' + (m.seen ? " seen" : "") + '" data-id="' + esc(m.id) + '">' +
-        '<span class="avatar" style="background:' + avatarColor(from) + '">' + esc(from.trim().charAt(0).toUpperCase() || "?") + "</span>" +
-        '<span class="msg-main">' +
-          '<span class="msg-top"><span class="msg-from">' + esc(from) + '</span>' +
-          '<span class="msg-time">' + esc(timeAgo(m.createdAt)) + "</span></span>" +
-          '<span class="msg-subject">' + esc(m.subject || "(no subject)") + "</span>" +
-          '<span class="msg-intro">' + esc(m.intro || "") + "</span>" +
-          (otp ? '<br><span class="otp-chip">CODE ' + esc(otp) + "</span>" : "") +
-        "</span>" +
-        (m.seen ? "" : '<span class="unread"></span>') +
+        '<span class="msg-from">' + (m.seen ? "" : '<span class="unread"></span>') + esc(from) + "</span>" +
+        '<span class="msg-subject-wrap"><span class="msg-subject">' + esc(m.subject || "(no subject)") + "</span>" +
+        '<span class="msg-intro">' + esc(m.intro || "") + "</span>" +
+        (otp ? '<span class="otp-chip">CODE ' + esc(otp) + "</span>" : "") + "</span>" +
+        '<span class="msg-view"><span class="time">' + esc(timeAgo(m.createdAt)) + '</span><span class="arrow">&gt;</span></span>' +
       "</button>";
     }).join("");
     Array.prototype.forEach.call(els.messages.children, function(row){
@@ -593,7 +704,7 @@
   function refreshInbox(manual){
     if (!account() || refreshing) return Promise.resolve();
     refreshing = true;
-    if (manual) els.refreshBtn.className = "refresh-btn spinning";
+    if (manual) els.refreshBtn.className = "strip-btn spinning";
     return authed("/messages?page=1").then(function(data){
       var list = members(data);
       totalMessages = totalOf(data, list);
@@ -615,7 +726,7 @@
       if (manual) toast("Could not refresh inbox. Check your connection.", true);
     }).then(function(){
       refreshing = false;
-      els.refreshBtn.className = "refresh-btn";
+      els.refreshBtn.className = "strip-btn";
     });
   }
 
@@ -782,7 +893,8 @@
     els.customPanel.className = "custom" + (show ? " show" : "");
     if (show){
       if (!domains.length) fetchDomains().catch(function(){});
-      els.customName.focus();
+      els.customPanel.scrollIntoView({ behavior:"smooth", block:"center" });
+      setTimeout(function(){ els.customName.focus(); }, 350);
     }
   });
   els.customCreate.addEventListener("click", function(){
@@ -846,6 +958,23 @@
   setInterval(function(){
     if (!document.hidden && !openMessageId) refreshInbox(false);
   }, REFRESH_MS);
+
+
+  els.copyCircle.addEventListener("click", function(){
+    if (account()) copyText(account().address, "Email address copied");
+  });
+  els.qrBtn.addEventListener("click", function(){
+    if (!account()) return;
+    var show = els.qrPanel.className.indexOf("show") === -1;
+    if (show) els.qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=380x380&margin=0&data=" +
+      encodeURIComponent(account().address);
+    els.qrPanel.className = "qr-panel" + (show ? " show" : "");
+  });
+  els.virtualBtn.addEventListener("click", function(){ toast("Virtual Number jald aa raha hai"); });
+  els.premiumBtn.addEventListener("click", function(){ toast("Sab kuch free hai — Premium ki zaroorat nahi"); });
+  els.footChange.addEventListener("click", function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); els.customBtn.click(); });
+  els.footRefresh.addEventListener("click", function(e){ e.preventDefault(); refreshInbox(true); });
+  els.footDelete.addEventListener("click", function(e){ e.preventDefault(); els.deleteBtn.click(); });
 
   /* ---------- Start ---------- */
   fetchDomains().catch(function(){});
