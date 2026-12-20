@@ -1045,25 +1045,35 @@
       if (manual) toast("Could not refresh inbox. Check your connection.", true);
     };
     if (isGuerrilla(account())){
-      return guerrilla({ f: "get_email_list", offset: 0, sid_token: account().sid })
-        .then(function(data){
-          if (location.search.indexOf("debug") !== -1){
-            var dbg = document.getElementById("debugLine");
-            if (!dbg){ dbg = document.createElement("div"); dbg.id = "debugLine";
-              dbg.style.cssText = "background:#111;color:#0f0;font:12px monospace;padding:8px;word-break:break-all";
-              document.body.insertBefore(dbg, document.body.firstChild); }
-            dbg.textContent = "DEBUG provider=" + account().provider +
-              " address=" + account().address +
-              " sidTail=" + String(account().sid || "").slice(-4) +
-              " apiEmail=" + (data && data.email) +
-              " listLen=" + ((data && data.list) || []).length +
-              " count=" + (data && data.count) + " keys=" + (data ? Object.keys(data).join(",") : data) + " raw=" + JSON.stringify(data).slice(0,300);
-          }
-          var list = ((data && data.list) || []).map(mapGuerrillaMessage);
-          var fresh = mergeMessages(list);
-          totalMessages = Math.max(totalMessages, currentMessages.length);
-          done(fresh);
-        }).catch(fail);
+      var acc = account();
+      var fetchList = function(){
+        return guerrilla({ f: "get_email_list", offset: 0, sid_token: acc.sid });
+      };
+      return fetchList().then(function(data){
+        // Dead/expired session returns no list at all. The mailbox is
+        // keyed by username, so re-bind a fresh session to the same
+        // name and retry — the OTP mail is still there.
+        if (data && Array.isArray(data.list)) return data;
+        var user = acc.address.split("@")[0];
+        return guerrilla({ f: "get_email_address", lang: "en" })
+          .then(function(fresh){
+            return guerrilla({ f: "set_email_user", email_user: user,
+              lang: "en", sid_token: fresh.sid_token });
+          })
+          .then(function(rebound){
+            if (rebound && rebound.sid_token){
+              acc.sid = rebound.sid_token;
+              if (rebound.email_addr) acc.address = rebound.email_addr;
+              saveAccounts(); renderAddress();
+            }
+            return fetchList();
+          });
+      }).then(function(data){
+        var list = ((data && data.list) || []).map(mapGuerrillaMessage);
+        var fresh = mergeMessages(list);
+        totalMessages = Math.max(totalMessages, currentMessages.length);
+        done(fresh);
+      }).catch(fail);
     }
     return authed("/messages?page=1").then(function(data){
       var list = members(data);
