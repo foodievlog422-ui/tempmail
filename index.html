@@ -493,7 +493,7 @@
    "rBody","rDelete","rCopyCode","otpBanner","otpCode","otpCopy","rAttachments",
    "attList","toast","loadMoreWrap","loadMoreBtn","loadMoreHint","copyCircle","qrBtn","qrPanel","qrImg","virtualBtn","premiumBtn","footChange","footRefresh","footDelete"].forEach(function(id){ els[id] = document.getElementById(id); });
 
-  var accounts = loadAccounts();   // [{address,password,token,id}]
+  var accounts = loadAccounts();   // [{provider,address,password,token,id,sid}]
   var active = accounts.length ? 0 : -1;
   var domains = [];
   var currentMessages = [];
@@ -509,13 +509,20 @@
     try {
       var raw = localStorage.getItem(STORE_KEY);
       var list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list.filter(function(a){ return a && a.address && a.password; }) : [];
+      if (!Array.isArray(list)) return [];
+      return list.filter(function(a){
+        return a && a.address && (a.password || (a.provider === "guerrilla" && a.sid));
+      }).map(function(a){
+        if (!a.provider) a.provider = "mailtm"; // accounts saved before fallback existed
+        return a;
+      });
     } catch(e){ return []; }
   }
   function saveAccounts(){
     try { localStorage.setItem(STORE_KEY, JSON.stringify(accounts)); } catch(e){}
   }
   function account(){ return active >= 0 ? accounts[active] : null; }
+  function isGuerrilla(acc){ return !!(acc && acc.provider === "guerrilla"); }
 
   function toast(msg, isError){
     els.toast.textContent = msg;
@@ -588,6 +595,10 @@
     if (data && typeof data["hydra:totalItems"] === "number") return data["hydra:totalItems"];
     return list.length;
   }
+  function ensureDomainOption(){
+    if (!domains.length && !els.customDomain.options.length)
+      els.customDomain.innerHTML = '<option value="">@guerrillamailblock.com</option>';
+  }
   function fetchDomains(){
     return api("/domains?page=1").then(function(data){
       var list = members(data);
@@ -605,7 +616,7 @@
       .then(function(created){
         return api("/token", { method:"POST", body:{ address:address, password:password } })
           .then(function(tok){
-            var acc = { address:address, password:password, token:tok.token, id:created.id };
+            var acc = { provider:"mailtm", address:address, password:password, token:tok.token, id:created.id };
             accounts.unshift(acc);
             active = 0;
             saveAccounts();
@@ -613,7 +624,7 @@
           });
       });
   }
-  function createRandom(){
+  function createRandomMailtm(){
     var ensure = domains.length ? Promise.resolve(domains) : fetchDomains();
     return ensure.then(function(list){
       if (!list.length) throw new Error("No domains available right now");
@@ -627,6 +638,17 @@
         });
       };
       return attempt(5, 6);
+    });
+  }
+  function createRandom(){
+    return createRandomMailtm().catch(function(){
+      return createGuerrillaRandom();
+    });
+  }
+  function createCustom(name, domain){
+    if (!domain) return createGuerrillaCustom(name);
+    return createAccount(name + "@" + domain).catch(function(){
+      return createGuerrillaCustom(name);
     });
   }
   function refreshToken(){
@@ -644,6 +666,96 @@
     });
   }
 
+  /* ---------- GuerrillaMail fallback ----------
+     mail.tm is primary, but its API rejects some hosting IPs (403 on
+     Vercel). GuerrillaMail sends CORS headers, so the browser can call
+     it directly whenever mail.tm creation fails. */
+  var GUERRILLA = "https://api.guerrillamail.com/ajax.php";
+  function guerrilla(params){
+    var qs = Object.keys(params).map(function(k){
+      return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+    }).join("&");
+    return fetch(GUERRILLA + "?" + qs, { headers: { "Accept": "application/json" } })
+      .then(function(res){
+        return res.text().then(function(t){
+          var data = null;
+          try { data = t ? JSON.parse(t) : null; } catch(e){}
+          if (!res.ok) throw new Error("GuerrillaMail request failed (" + res.status + ")");
+          return data;
+        });
+      });
+  }
+  function storeGuerrilla(data){
+    var acc = {
+      provider: "guerrilla", address: data.email_addr, sid: data.sid_token,
+      password: "", token: "", id: data.email_addr
+    };
+    accounts.unshift(acc);
+    active = 0;
+    saveAccounts();
+    return acc;
+  }
+  function createGuerrillaRandom(){
+    return guerrilla({ f: "get_email_address", lang: "en" }).then(function(data){
+      if (!data || !data.email_addr || !data.sid_token)
+        throw new Error("GuerrillaMail did not return an address");
+      // Try a short username like the mail.tm addresses; keep the
+      // service-assigned address if renaming does not work out.
+      var attempt = function(triesLeft){
+        return guerrilla({
+          f: "set_email_user", email_user: randomString(5),
+          lang: "en", sid_token: data.sid_token
+        }).then(function(renamed){
+          if (renamed && renamed.email_addr && !renamed.alias_error)
+            return storeGuerrilla(renamed);
+          if (triesLeft > 0) return attempt(triesLeft - 1);
+          return storeGuerrilla(data);
+        }).catch(function(){
+          return storeGuerrilla(data);
+        });
+      };
+      return attempt(3);
+    });
+  }
+  function createGuerrillaCustom(name){
+    return guerrilla({ f: "get_email_address", lang: "en" }).then(function(data){
+      if (!data || !data.sid_token)
+        throw new Error("GuerrillaMail did not return a session");
+      return guerrilla({
+        f: "set_email_user", email_user: name, lang: "en", sid_token: data.sid_token
+      }).then(function(renamed){
+        if (!renamed || !renamed.email_addr || renamed.alias_error){
+          var err = new Error("That name is already taken");
+          err.status = 422;
+          throw err;
+        }
+        return storeGuerrilla(renamed);
+      });
+    });
+  }
+  function parseFrom(raw){
+    var str = String(raw || "").trim();
+    var m = str.match(/^(.*?)\s*<([^>]+)>$/);
+    if (m) return { name: m[1].replace(/^"|"$/g, "").trim(), address: m[2].trim() };
+    return { name: "", address: str };
+  }
+  function stripHtml(html){
+    var div = document.createElement("div");
+    div.innerHTML = String(html || "");
+    return div.textContent || div.innerText || "";
+  }
+  function mapGuerrillaMessage(m){
+    var ts = parseInt(m.mail_timestamp, 10);
+    return {
+      id: String(m.mail_id),
+      from: parseFrom(m.mail_from),
+      subject: m.mail_subject || "",
+      intro: stripHtml(m.mail_excerpt || "").trim(),
+      createdAt: ts ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
+      seen: m.mail_read === true || m.mail_read === 1 || m.mail_read === "1"
+    };
+  }
+
   /* ---------- UI ---------- */
   function setBusy(busy, text){
     els.statusDot.className = "dot" + (busy ? " busy" : "");
@@ -654,6 +766,7 @@
   function renderAddress(){
     var acc = account();
     els.address.textContent = acc ? acc.address : "Creating your address…";
+    els.address.style.fontSize = acc && acc.address.length > 24 ? "12.5px" : "";
     els.copyBtn.disabled = !acc;
     els.copyCircle.disabled = !acc;
     els.statusDot.className = "dot" + (acc ? "" : " busy");
@@ -680,7 +793,8 @@
   }
   function renderMessages(){
     els.count.textContent = totalMessages || currentMessages.length;
-    var canLoadMore = currentMessages.length < Math.min(totalMessages, MAX_MAILS);
+    var canLoadMore = !isGuerrilla(account()) &&
+      currentMessages.length < Math.min(totalMessages, MAX_MAILS);
     els.loadMoreWrap.style.display = canLoadMore ? "block" : "none";
     if (canLoadMore)
       els.loadMoreHint.textContent = "Showing " + currentMessages.length + " of " + totalMessages +
@@ -705,10 +819,32 @@
     if (!account() || refreshing) return Promise.resolve();
     refreshing = true;
     if (manual) els.refreshBtn.className = "strip-btn spinning";
+    if (isGuerrilla(account())){
+      return guerrilla({ f: "check_email", seq: 0, sid_token: account().sid })
+        .then(function(data){
+          var list = ((data && data.list) || []).map(mapGuerrillaMessage);
+          list.sort(function(a, b){ return new Date(b.createdAt) - new Date(a.createdAt); });
+          var known = {};
+          var hadMessages = currentMessages.length > 0;
+          currentMessages.forEach(function(m){ known[m.id] = true; });
+          var fresh = list.filter(function(m){ return !known[m.id] && !m.seen; });
+          currentMessages = list;
+          totalMessages = list.length;
+          renderMessages();
+          if (fresh.length && hadMessages && !manual)
+            toast(fresh.length === 1 ? "New mail received" : fresh.length + " new mails received");
+        }).catch(function(){
+          if (manual) toast("Could not refresh inbox. Check your connection.", true);
+        }).then(function(){
+          refreshing = false;
+          els.refreshBtn.className = "strip-btn";
+        });
+    }
     return authed("/messages?page=1").then(function(data){
       var list = members(data);
       totalMessages = totalOf(data, list);
       var known = {};
+      var hadMessages = currentMessages.length > 0;
       currentMessages.forEach(function(m){ known[m.id] = true; });
       var fresh = list.filter(function(m){ return !known[m.id] && !m.seen; });
       if (loadedPages > 1){
@@ -720,7 +856,7 @@
         currentMessages = list;
       }
       renderMessages();
-      if (fresh.length && currentMessages.length && !manual)
+      if (fresh.length && hadMessages && !manual)
         toast(fresh.length === 1 ? "New mail received" : fresh.length + " new mails received");
     }).catch(function(err){
       if (manual) toast("Could not refresh inbox. Check your connection.", true);
@@ -747,7 +883,23 @@
     els.rAttachments.className = "attachments";
     window.scrollTo({ top: els.reader.offsetTop - 80, behavior: "smooth" });
 
-    authed("/messages/" + encodeURIComponent(id)).then(function(m){
+    var fetchMessage = isGuerrilla(account())
+      ? guerrilla({ f: "fetch_email", email_id: id, sid_token: account().sid })
+          .then(function(m){
+            if (!m) throw new Error("empty");
+            var ts = parseInt(m.mail_timestamp, 10);
+            return {
+              from: parseFrom(m.mail_from),
+              subject: m.mail_subject || "",
+              createdAt: ts ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
+              text: stripHtml(m.mail_body || ""),
+              html: m.mail_body ? [m.mail_body] : [],
+              attachments: [],
+              seen: true
+            };
+          })
+      : authed("/messages/" + encodeURIComponent(id));
+    fetchMessage.then(function(m){
       if (openMessageId !== id) return;
       var fromName = (m.from && m.from.name) || "";
       var fromAddr = (m.from && m.from.address) || "";
@@ -795,7 +947,7 @@
         });
       }
 
-      if (!m.seen){
+      if (!m.seen && !isGuerrilla(account())){
         authed("/messages/" + encodeURIComponent(id), {
           method:"PATCH", body:{ seen:true }, contentType:"application/merge-patch+json"
         }).then(function(){
@@ -839,7 +991,7 @@
   }
 
   els.loadMoreBtn.addEventListener("click", function(){
-    if (!account()) return;
+    if (!account() || isGuerrilla(account())) return;
     els.loadMoreBtn.disabled = true;
     els.loadMoreBtn.textContent = "Loading…";
     authed("/messages?page=" + (loadedPages + 1)).then(function(data){
@@ -870,7 +1022,10 @@
   els.rDelete.addEventListener("click", function(){
     if (!openMessageId) return;
     var id = openMessageId;
-    authed("/messages/" + encodeURIComponent(id), { method:"DELETE" }).then(function(){
+    var deleteMail = isGuerrilla(account())
+      ? guerrilla({ f: "del_email", "email_ids[]": id, sid_token: account().sid })
+      : authed("/messages/" + encodeURIComponent(id), { method:"DELETE" });
+    deleteMail.then(function(){
       currentMessages = currentMessages.filter(function(m){ return m.id !== id; });
       totalMessages = Math.max(0, totalMessages - 1);
       closeReader(); renderMessages(); toast("Mail deleted");
@@ -880,7 +1035,7 @@
   els.newBtn.addEventListener("click", function(){
     setBusy(true, "Creating new address…");
     createRandom().then(function(acc){
-      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages();
+      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages(); refreshInbox(false);
       toast("New address ready: " + acc.address);
     }).catch(function(){
       renderAddress();
@@ -892,7 +1047,7 @@
     var show = els.customPanel.className.indexOf("show") === -1;
     els.customPanel.className = "custom" + (show ? " show" : "");
     if (show){
-      if (!domains.length) fetchDomains().catch(function(){});
+      if (!domains.length) fetchDomains().catch(ensureDomainOption);
       els.customPanel.scrollIntoView({ behavior:"smooth", block:"center" });
       setTimeout(function(){ els.customName.focus(); }, 350);
     }
@@ -906,21 +1061,17 @@
       els.customError.style.display = "block";
       return;
     }
-    if (!domain){
-      els.customError.textContent = "Domains are still loading — try again in a second.";
-      els.customError.style.display = "block";
-      return;
-    }
     els.customCreate.disabled = true;
     els.customCreate.textContent = "Creating…";
-    createAccount(name + "@" + domain).then(function(acc){
+    createCustom(name, domain).then(function(acc){
       currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages();
       els.customPanel.className = "custom";
       els.customName.value = "";
+      refreshInbox(false);
       toast("Address ready: " + acc.address);
     }).catch(function(err){
       els.customError.textContent = err.status === 422
-        ? "That name is already taken on this domain. Try a different name."
+        ? "That name is already taken. Try a different name."
         : "Could not create this address. Try again in a moment.";
       els.customError.style.display = "block";
     }).then(function(){
@@ -948,8 +1099,10 @@
           .catch(function(){ renderAddress(); toast("Address deleted", false); });
       }
     };
-    authed("/accounts/" + encodeURIComponent(acc.id), { method:"DELETE" })
-      .then(done).catch(done); // remove locally even if server already cleaned it up
+    var deleteAddress = isGuerrilla(acc)
+      ? guerrilla({ f: "forget_me", email_addr: acc.address, sid_token: acc.sid })
+      : authed("/accounts/" + encodeURIComponent(acc.id), { method:"DELETE" });
+    deleteAddress.then(done).catch(done); // remove locally even if server already cleaned it up
   });
 
   document.addEventListener("visibilitychange", function(){
@@ -977,12 +1130,12 @@
   els.footDelete.addEventListener("click", function(e){ e.preventDefault(); els.deleteBtn.click(); });
 
   /* ---------- Start ---------- */
-  fetchDomains().catch(function(){});
+  fetchDomains().catch(ensureDomainOption);
   if (account()){
     renderAddress();
     refreshInbox(true).catch(function(){});
-    // Verify the saved account still exists; recreate if the service cleaned it up.
-    authed("/me").catch(function(err){
+    // Verify the saved mail.tm account still exists; recreate if cleaned up.
+    if (!isGuerrilla(account())) authed("/me").catch(function(err){
       if (err.status === 404 || err.status === 401){
         accounts.splice(active, 1);
         active = accounts.length ? 0 : -1;
@@ -997,7 +1150,7 @@
   } else {
     setBusy(true, "Creating your address…");
     createRandom().then(function(){
-      renderAddress(); renderMessages();
+      renderAddress(); renderMessages(); refreshInbox(false);
     }).catch(function(){
       els.address.textContent = "Could not create address";
       els.statusDot.className = "dot busy";
