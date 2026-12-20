@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TempMail — Free Temporary Email Address</title>
 <meta name="description" content="Get a free temporary email address in one tap. Receive OTPs, verification links and sign-up emails without sharing your real inbox. No registration needed.">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#1e1f2c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href='data:application/manifest+json,{"name":"TempMail","short_name":"TempMail","display":"standalone","start_url":".","background_color":"%231e1f2c","theme_color":"%231e1f2c","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300bfa0%27/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M12 20h40a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z' fill='%23fff'/%3E%3Cpath d='M12 22l20 14 20-14' stroke='%230f766e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -268,6 +272,86 @@
   }
   .toast.show{transform:translate(-50%,0)}
   .toast.error{background:var(--danger)}
+
+  /* ---------- Buttons/modal/language additions ---------- */
+  .store-badge{cursor:pointer;font:inherit}
+  .logo{cursor:pointer;background:none;border:none}
+  .address-line{position:relative}
+  .copied-tip{position:absolute;right:2px;top:calc(100% + 8px);background:#111;color:#fff;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:7px;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .18s,transform .18s;z-index:5;white-space:nowrap}
+  .copied-tip::before{content:"";position:absolute;top:-5px;right:22px;border:5px solid transparent;border-bottom-color:#111;border-top:none}
+  .copied-tip.show{opacity:1;transform:translateY(0)}
+  #address{cursor:pointer}
+  #address::selection{background:var(--teal);color:#fff}
+  .qr-panel{background:#fff;border-radius:14px;padding:16px;width:fit-content;margin:18px auto 0;position:relative;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+  .qr-panel::before{content:"";position:absolute;top:-8px;right:88px;border:8px solid transparent;border-bottom-color:#fff;border-top:none}
+  .qr-panel img{padding:0;border-radius:4px;width:190px;height:190px;display:block}
+  .strip-btn:hover{background:var(--teal);color:#fff}
+  .reader-actions .btn-grey:hover,.reader-actions .btn-danger:hover{background:var(--teal);color:#fff}
+  .foot-nav a:hover{color:var(--teal)}
+  .msg{cursor:pointer}
+  .msg:hover .msg-subject{text-decoration:underline}
+  .msg-from-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .otp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .otp-row .otp-chip{margin-top:0}
+  .copy-otp-btn{background:var(--teal);color:#fff;font-size:12.5px;font-weight:800;padding:5px 13px;border-radius:999px;white-space:nowrap}
+  .copy-otp-btn:hover{background:var(--teal-dark)}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding-right:8px}
+  .chip-x{width:20px;height:20px;border-radius:50%;background:#3a3b4c;color:#fff;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .chip-x:hover{background:var(--danger)}
+  .chip-main{color:inherit;font:inherit;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,11,18,.72);z-index:80;overflow-y:auto;padding:22px 14px}
+  .modal-overlay.show{display:block}
+  .modal-card{background:#fff;border-radius:16px;max-width:640px;margin:0 auto;padding:28px 24px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+  .modal-card.dark{background:var(--navy);color:#fff}
+  .modal-card.wide{max-width:900px}
+  .modal-x{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;background:var(--btn);color:var(--ink);font-size:17px;font-weight:700;z-index:2}
+  .dark .modal-x{background:#2c2d3b;color:#fff}
+  .modal-card h2{font-size:24px;line-height:1.25;margin-bottom:12px;padding-right:36px}
+  .modal-card h3{font-size:17px;margin:20px 0 8px}
+  .modal-card p,.modal-card li{color:var(--body);font-size:15px}
+  .dark p,.dark li{color:#c9cad4}
+  .modal-card ul{margin:8px 0 8px 20px}
+  .modal-card li{margin-bottom:7px}
+  .modal-card pre{background:#0f1018;color:#d7f9f1;border-radius:10px;padding:14px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:46vh;overflow:auto;font-family:var(--mono)}
+  .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .price-big{font-size:46px;font-weight:900;letter-spacing:-.02em}
+  .price-big small{font-size:16px;font-weight:600;color:var(--muted)}
+  .toggle-row{display:inline-flex;background:#2c2d3b;border-radius:999px;padding:4px;margin:14px 0}
+  .toggle-row button{padding:9px 20px;border-radius:999px;font-weight:700;color:#c9cad4;font-size:14px}
+  .toggle-row button.on{background:var(--teal);color:#fff}
+  .save-badge{background:var(--yellow);color:#111;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+  .tick-list{list-style:none;margin-left:0!important}
+  .tick-list li::before{content:"✓";color:var(--teal);font-weight:900;margin-right:10px}
+  table.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+  table.cmp th,table.cmp td{padding:10px 8px;border-bottom:1px solid #33344a;text-align:left}
+  table.cmp td:last-child,table.cmp th:last-child{text-align:right;color:var(--teal);font-weight:700}
+  .filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .filter-chips button{border:1.5px solid #3a3b4c;color:#d7d8e0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px}
+  .filter-chips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .search-input{width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid #3a3b4c;background:#2a2b39;color:#fff;outline:none;font-size:15px}
+  .search-input:focus{border-color:var(--teal)}
+  .country-grid{display:grid;gap:12px;margin-top:16px}
+  @media(min-width:620px){.country-grid{grid-template-columns:1fr 1fr}}
+  .country-card{background:#2a2b39;border:1px solid #3a3b4c;border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px}
+  .country-card .flag{font-size:34px;line-height:1}
+  .country-card .nm{font-weight:800}
+  .country-card .ct{color:var(--muted);font-size:13px}
+  .country-card .btn{margin-left:auto;padding:10px 16px;font-size:13.5px}
+  .gen-row{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:9px}
+  .gen-row code{font-family:var(--mono);font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .foot-badges{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:26px}
+  .foot-badges .store-badge{display:inline-flex}
+  .lang-wrap{position:relative;display:inline-block}
+  .lang-menu{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#242533;border:1px solid #3a3b4c;border-radius:14px;padding:8px;max-height:330px;overflow-y:auto;width:230px;text-align:left;z-index:60;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .lang-menu.show{display:block}
+  .lang-menu button{display:flex;gap:11px;align-items:center;width:100%;padding:9px 12px;border-radius:9px;color:#e6e7ee;font-weight:600;font-size:14px;text-align:left}
+  .lang-menu button:hover{background:#32334a}
+  .lang-menu button.on{color:var(--teal)}
+  .ten-banner{display:none;position:fixed;left:14px;bottom:14px;z-index:70;background:var(--navy);color:#fff;border:1px solid #3a3b4c;border-radius:14px;padding:12px 16px;align-items:center;gap:12px;box-shadow:0 14px 36px rgba(0,0,0,.4);max-width:calc(100vw - 28px)}
+  .ten-banner.show{display:flex}
+  .ten-banner .clock{font-family:var(--mono);font-size:21px;font-weight:800;color:var(--teal)}
+  .ten-banner small{display:block;color:var(--muted);font-size:11.5px}
+  .ten-banner .btn{padding:9px 15px;font-size:13.5px}
 </style>
 
 </head>
@@ -277,13 +361,13 @@
   <div class="wrap">
     <div class="topbar">
       <div class="top-side">
-        <span class="store-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.38 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.07-4.6ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>App Store</span>
-        <span class="store-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3 13.7 12 3.6 21.7c-.37-.33-.6-.92-.6-1.7V4c0-.78.23-1.37.6-1.7Zm11.5 8.1L5.4 1.7l11.6 6.6-1.9 2.1Zm0 3.2 1.9 2.1-11.6 6.6 9.7-8.7Zm3.4-2.6c.9.5.9 1.5 0 2l-2.2 1.3-2-2.3 2-2.3 2.2 1.3Z"/></svg>Google Play</span>
+        <button class="store-badge" type="button" data-app-badge="App Store"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.38 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.07-4.6ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>App Store</button>
+        <button class="store-badge" type="button" data-app-badge="Google Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3 13.7 12 3.6 21.7c-.37-.33-.6-.92-.6-1.7V4c0-.78.23-1.37.6-1.7Zm11.5 8.1L5.4 1.7l11.6 6.6-1.9 2.1Zm0 3.2 1.9 2.1-11.6 6.6 9.7-8.7Zm3.4-2.6c.9.5.9 1.5 0 2l-2.2 1.3-2-2.3 2-2.3 2.2 1.3Z"/></svg>Google Play</button>
       </div>
-      <div class="logo">
+      <button class="logo" id="logoBtn" type="button" aria-label="TempMail home">
         <svg class="mark" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#00bfa0"/><path d="M12 20h40a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z" fill="#fff"/><path d="M12 22l20 14 20-14" stroke="#00a389" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span><span class="w">TEMP</span><span class="t">MAIL</span></span>
-      </div>
+      </button>
       <div class="top-side right">
         <button class="pill-btn pill-dark" id="virtualBtn" type="button">Virtual Number 📲</button>
         <button class="pill-btn pill-yellow" id="premiumBtn" type="button">Premium</button>
@@ -291,11 +375,11 @@
     </div>
 
     <div class="dash-box">
-      <h1>Your Temporary Email Address</h1>
+      <h1 id="mainHeading">Your Temporary Email Address</h1>
       <div class="address-line">
         <div class="address-pill">
           <span class="dot busy" id="statusDot"></span>
-          <span id="address">Creating your address…</span>
+          <span id="address" title="Tap to copy">Creating your address…</span>
           <button class="qr-btn" id="qrBtn" type="button" aria-label="Show QR code">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
           </button>
@@ -304,27 +388,28 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         </button>
       </div>
+      <div class="copied-tip" id="copiedTip">Copied!</div>
       <div class="qr-panel" id="qrPanel">
         <img id="qrImg" alt="QR code of your temporary email address">
-        <p>Scan to copy this address on another device</p>
+        
       </div>
     </div>
 
-    <p class="hero-note">Keep spam and advertising mailings out of your real mailbox. TempMail gives you a temporary, anonymous and completely free disposable email address in one tap.</p>
+    <p class="hero-note" id="heroNote">Keep spam and advertising mailings out of your real mailbox. TempMail gives you a temporary, anonymous and completely free disposable email address in one tap.</p>
 
     <div class="accounts" id="accounts"></div>
     <p class="custom-link-wrap"><a href="#" id="customLink">Want your own name? Create a custom address</a></p>
 
     <div class="custom" id="customPanel">
-      <div class="label">Change your email address</div>
+      <div class="label" id="customLabel">Change your email address</div>
       <div class="custom-row">
         <input id="customName" type="text" placeholder="e.g. anov" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
         <select id="customDomain" aria-label="Domain"></select>
-        <button class="btn btn-teal" id="customCreate" type="button">Create</button>
+        <button class="btn btn-teal" id="customCreate" type="button"><span id="customCreateLbl">Create</span></button>
       </div>
       <div class="field-error" id="customError"></div>
       <div class="custom-actions">
-        <button class="btn btn-outline" id="newBtn" type="button">Random new address</button>
+        <button class="btn btn-outline" id="newBtn" type="button"><span id="newBtnLbl">Random new address</span></button>
       </div>
     </div>
   </div>
@@ -334,19 +419,19 @@
   <div class="wrap strip-in">
     <button class="strip-btn" id="copyBtn" type="button" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-      Copy
+      <span class="strip-lbl" data-lbl="copy">Copy</span>
     </button>
     <button class="strip-btn" id="refreshBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
-      Refresh
+      <span class="strip-lbl" data-lbl="refresh">Refresh</span>
     </button>
     <button class="strip-btn" id="customBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-      Change
+      <span class="strip-lbl" data-lbl="change">Change</span>
     </button>
     <button class="strip-btn" id="deleteBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      Delete
+      <span class="strip-lbl" data-lbl="delete">Delete</span>
     </button>
   </div>
 </div>
@@ -355,11 +440,11 @@
   <section class="inbox-card" aria-label="Inbox">
     <div id="listView">
       <div class="inbox-head">
-        <span>Sender<span class="count" id="count">0</span></span>
-        <span class="h-subject">Subject</span>
-        <span>View</span>
+        <span><span id="hSender">Sender</span><span class="count" id="count">0</span></span>
+        <span class="h-subject" id="hSubject">Subject</span>
+        <span id="hView">View</span>
       </div>
-      <div class="auto-note">Auto-refresh is on — new mail appears here by itself · inbox keeps up to 1,300 mails</div>
+      <div class="auto-note" id="autoNote">Auto-refresh is on — new mail appears here by itself · inbox keeps up to 1,300 mails</div>
       <div id="messages"></div>
       <div class="empty" id="empty">
         <svg viewBox="0 0 120 120" fill="none" stroke="#c3ccd9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -368,18 +453,18 @@
           <rect x="34" y="44" width="52" height="36" rx="5" fill="#f2f4f7"/>
           <path d="m36 48 24 17 24-17"/>
         </svg>
-        <h3>Your inbox is empty</h3>
-        <p>Waiting for incoming emails</p>
+        <h3 id="emptyTitle">Your inbox is empty</h3>
+        <p id="emptyText">Waiting for incoming emails</p>
       </div>
       <div id="loadMoreWrap">
-        <button class="load-btn" id="loadMoreBtn" type="button">Load older mail</button>
+        <button class="load-btn" id="loadMoreBtn" type="button"><span id="loadMoreLbl">Load older mail</span></button>
         <div class="hint" id="loadMoreHint"></div>
       </div>
     </div>
 
     <div class="reader" id="reader">
       <div class="inbox-head">
-        <button id="backBtn" type="button" style="color:#fff;font:inherit;text-align:left">&lt; Back to list</button>
+        <button id="backBtn" type="button" style="color:#fff;font:inherit;text-align:left"><span id="backLbl">&lt; Back to list</span></button>
         <span class="h-subject"></span>
         <span></span>
       </div>
@@ -387,13 +472,14 @@
         <h2 id="rSubject"></h2>
         <div class="reader-meta" id="rMeta"></div>
         <div class="reader-actions">
-          <button class="btn btn-teal" id="rCopyCode" type="button" style="display:none">Copy code</button>
-          <button class="btn btn-danger" id="rDelete" type="button">Delete</button>
+          <button class="btn btn-teal" id="rCopyCode" type="button" style="display:none"><span id="rCopyCodeLbl">Copy OTP</span></button>
+          <button class="btn btn-grey" id="rSource" type="button"><span id="rSourceLbl">Source</span></button>
+          <button class="btn btn-danger" id="rDelete" type="button"><span id="rDeleteLbl">Delete</span></button>
         </div>
       </div>
       <div class="otp-banner" id="otpBanner">
-        <div><div class="lbl">Verification code</div><div class="code" id="otpCode"></div></div>
-        <button class="btn btn-teal" id="otpCopy" type="button">Copy code</button>
+        <div><div class="lbl" id="otpLbl">Verification code</div><div class="code" id="otpCode"></div></div>
+        <button class="btn btn-teal" id="otpCopy" type="button"><span id="otpCopyLbl">Copy OTP</span></button>
       </div>
       <div class="reader-body" id="rBody"></div>
       <div class="attachments" id="rAttachments">
@@ -403,7 +489,7 @@
     </div>
   </section>
 
-  <section class="article">
+  <section class="article" id="articles">
     <h2>What is Disposable Temporary E-mail?</h2>
     <p class="lead">A disposable email address is a throwaway inbox you can use for a few minutes or a few days — for sign-ups, OTPs and verification links — without ever exposing your real email address to spam.</p>
 
@@ -440,7 +526,7 @@
       </div>
     </div>
 
-    <div class="prose">
+    <div class="prose" id="prose">
       <h3>Why would you need a temporary email address?</h3>
       <p>Almost every app and website asks for an email address before it lets you in. Each time you hand over your real address, you risk more spam, more promotional mail, and your address ending up in a leaked database. A temporary address breaks that link: the website gets a working inbox, and your real mailbox stays untouched.</p>
       <ul>
@@ -469,16 +555,31 @@
       <span><span>TEMP</span><span class="t">MAIL</span></span>
     </div>
     <nav class="foot-nav">
-      <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Home</a>
+      <a href="#" data-page="premium">Premium</a>
+      <a href="#" data-page="api">API</a>
+      <a href="#" data-page="articles">Articles</a>
+      <a href="#" data-page="tenminute">10 Minute Mail</a>
+      <a href="#" data-page="generator">Email Generator</a>
+      <a href="#" data-page="privacy">Privacy</a>
+      <a href="#" data-page="terms">Terms</a>
+      <a href="#" data-page="faq">FAQ</a>
+      <a href="#" data-page="contacts">Contacts</a>
+      <a href="#" data-page="advertising">Advertising</a>
+    </nav>
+    <nav class="foot-nav" style="margin-top:14px">
+      <a href="#top" id="footHome">Home</a>
       <a href="#" id="footChange">Change email</a>
       <a href="#" id="footRefresh">Refresh inbox</a>
       <a href="#" id="footDelete">Delete email</a>
     </nav>
-    <p class="foot-note">Free temporary email for OTPs, sign-ups and spam-free browsing.<br>Mail delivery powered by the mail.tm API.</p>
-    <button class="lang-btn" type="button">EN</button>
+    <div class="foot-badges" id="footBadges"></div>
+    <p class="foot-note">Free temporary email for OTPs, sign-ups and spam-free browsing.<br>Mail delivery powered by free disposable-mail services. Your addresses are saved only in your own browser.</p>
+    <span class="lang-wrap"><button class="lang-btn" id="langBtn" type="button">🌐 EN</button><span class="lang-menu" id="langMenu"></span></span>
   </div>
 </footer>
 
+<div class="modal-overlay" id="modalOverlay"><div class="modal-card" id="modalCard"></div></div>
+<div class="ten-banner" id="tenBanner"><div><span class="clock" id="tenClock">10:00</span><small id="tenAddr"></small></div><button class="btn btn-teal" id="tenExtend" type="button">+10 min</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -493,7 +594,7 @@
    "customName","customDomain","customCreate","customError","accounts","messages",
    "empty","count","refreshBtn","listView","reader","backBtn","rSubject","rMeta",
    "rBody","rDelete","rCopyCode","otpBanner","otpCode","otpCopy","rAttachments",
-   "attList","toast","loadMoreWrap","loadMoreBtn","loadMoreHint","copyCircle","qrBtn","qrPanel","qrImg","virtualBtn","premiumBtn","footChange","footRefresh","footDelete"].forEach(function(id){ els[id] = document.getElementById(id); });
+   "attList","toast","loadMoreWrap","loadMoreBtn","loadMoreHint","copyCircle","qrBtn","qrPanel","qrImg","virtualBtn","premiumBtn","footChange","footRefresh","footDelete","copiedTip","logoBtn","rSource","langBtn","langMenu","modalOverlay","modalCard","tenBanner","tenClock","tenAddr","tenExtend","footBadges"].forEach(function(id){ els[id] = document.getElementById(id); });
 
   var accounts = loadAccounts();   // [{provider,address,password,token,id,sid}]
   var active = accounts.length ? 0 : -1;
@@ -506,6 +607,55 @@
   var openOtp = null;
   var toastTimer = null;
   var refreshing = false;
+  var openMessageData = null;
+  var LANG_KEY = "tempmail.lang.v1";
+  var LANGS = [
+    ["EN","🇬🇧","English"],["UK","🇺🇦","Українська"],["ES","🇪🇸","Español"],["FR","🇫🇷","Français"],
+    ["DE","🇩🇪","Deutsch"],["IT","🇮🇹","Italiano"],["PT","🇵🇹","Português"],["RU","🇷🇺","Русский"],
+    ["PL","🇵🇱","Polski"],["NL","🇳🇱","Nederlands"],["TR","🇹🇷","Türkçe"],["AR","🇸🇦","العربية"],
+    ["ZH","🇨🇳","中文"],["JA","🇯🇵","日本語"],["KO","🇰🇷","한국어"],["HI","🇮🇳","हिन्दी"],
+    ["ID","🇮🇩","Bahasa Indonesia"],["VI","🇻🇳","Tiếng Việt"],["TH","🇹🇭","ไทย"],["SV","🇸🇪","Svenska"],
+    ["DA","🇩🇰","Dansk"],["NO","🇳🇴","Norsk"],["FI","🇫🇮","Suomi"],["CS","🇨🇿","Čeština"],
+    ["HU","🇭🇺","Magyar"],["RO","🇷🇴","Română"],["EL","🇬🇷","Ελληνικά"],["HE","🇮🇱","עברית"]
+  ];
+  var I18N = {
+    EN:{heading:"Your Temporary Email Address",copy:"Copy",refresh:"Refresh",change:"Change",del:"Delete",sender:"Sender",subject:"Subject",view:"View",emptyT:"Your inbox is empty",emptyX:"Waiting for incoming emails",auto:"Auto-refresh is on — new mail appears here by itself · inbox keeps up to 1,300 mails",customLink:"Want your own name? Create a custom address",hero:"Keep spam and advertising mailings out of your real mailbox. TempMail gives you a temporary, anonymous and completely free disposable email address in one tap.",back:"< Back to list",copyOtp:"Copy OTP",source:"Source",loadMore:"Load older mail",copied:"Copied!",otpCopied:"OTP copied: ",addrCopied:"Email address copied",newMail:"New mail received",noNew:"No new mail",refreshed:"Inbox refreshed",deletedNew:"Address deleted — new address ready",customLabel:"Change your email address",create:"Create",randomNew:"Random new address",vcode:"Verification code",creating:"Creating your address…"},
+    HI:{heading:"आपका अस्थायी ईमेल पता",copy:"कॉपी",refresh:"रिफ्रेश",change:"बदलें",del:"हटाएँ",sender:"भेजने वाला",subject:"विषय",view:"देखें",emptyT:"आपका इनबॉक्स खाली है",emptyX:"आने वाले ईमेल की प्रतीक्षा है",auto:"ऑटो-रिफ्रेश चालू है — नया मेल अपने आप यहाँ आएगा · इनबॉक्स में 1,300 मेल तक रहते हैं",customLink:"अपना नाम चाहिए? कस्टम पता बनाएँ",hero:"स्पैम और विज्ञापन मेल को अपने असली इनबॉक्स से दूर रखें। TempMail एक टैप में अस्थायी, गुमनाम और बिल्कुल मुफ़्त डिस्पोज़ेबल ईमेल पता देता है।",back:"< सूची पर वापस",copyOtp:"OTP कॉपी करें",source:"सोर्स",loadMore:"पुराने मेल लोड करें",copied:"कॉपी हो गया!",otpCopied:"OTP कॉपी हो गया: ",addrCopied:"ईमेल पता कॉपी हो गया",newMail:"नया मेल आया",noNew:"कोई नया मेल नहीं",refreshed:"इनबॉक्स रिफ्रेश हो गया",deletedNew:"पता हट गया — नया पता तैयार है",customLabel:"अपना ईमेल पता बदलें",create:"बनाएँ",randomNew:"रैंडम नया पता",vcode:"सत्यापन कोड",creating:"आपका पता बन रहा है…"},
+    ES:{heading:"Tu dirección de correo temporal",copy:"Copiar",refresh:"Actualizar",change:"Cambiar",del:"Eliminar",sender:"Remitente",subject:"Asunto",view:"Ver",emptyT:"Tu bandeja está vacía",emptyX:"Esperando correos entrantes",auto:"Actualización automática activada · la bandeja guarda hasta 1.300 correos",customLink:"¿Quieres tu propio nombre? Crea una dirección personalizada",hero:"Mantén el spam fuera de tu correo real. TempMail te da una dirección desechable, anónima y totalmente gratuita en un toque.",back:"< Volver a la lista",copyOtp:"Copiar OTP",source:"Fuente",loadMore:"Cargar correos antiguos",copied:"¡Copiado!",otpCopied:"OTP copiado: ",addrCopied:"Dirección copiada",newMail:"Correo nuevo recibido",noNew:"Sin correos nuevos",refreshed:"Bandeja actualizada",deletedNew:"Dirección eliminada — nueva lista",customLabel:"Cambia tu dirección",create:"Crear",randomNew:"Nueva dirección aleatoria",vcode:"Código de verificación",creating:"Creando tu dirección…"},
+    FR:{heading:"Votre adresse e-mail temporaire",copy:"Copier",refresh:"Actualiser",change:"Changer",del:"Supprimer",sender:"Expéditeur",subject:"Objet",view:"Voir",emptyT:"Votre boîte est vide",emptyX:"En attente d'e-mails",auto:"Actualisation auto activée · jusqu'à 1 300 e-mails conservés",customLink:"Un nom à vous ? Créez une adresse personnalisée",hero:"Gardez les spams hors de votre vraie boîte. TempMail vous donne une adresse jetable, anonyme et gratuite en un geste.",back:"< Retour à la liste",copyOtp:"Copier le code",source:"Source",loadMore:"Charger les anciens e-mails",copied:"Copié !",otpCopied:"Code copié : ",addrCopied:"Adresse copiée",newMail:"Nouvel e-mail reçu",noNew:"Aucun nouvel e-mail",refreshed:"Boîte actualisée",deletedNew:"Adresse supprimée — nouvelle prête",customLabel:"Changez votre adresse",create:"Créer",randomNew:"Nouvelle adresse aléatoire",vcode:"Code de vérification",creating:"Création de votre adresse…"},
+    DE:{heading:"Ihre temporäre E-Mail-Adresse",copy:"Kopieren",refresh:"Aktualisieren",change:"Ändern",del:"Löschen",sender:"Absender",subject:"Betreff",view:"Ansehen",emptyT:"Ihr Postfach ist leer",emptyX:"Warten auf eingehende E-Mails",auto:"Auto-Aktualisierung an · Postfach behält bis zu 1.300 E-Mails",customLink:"Eigenen Namen? Erstellen Sie eine Wunschadresse",hero:"Halten Sie Spam aus Ihrem echten Postfach. TempMail gibt Ihnen in einem Tipp eine temporäre, anonyme und kostenlose Wegwerf-Adresse.",back:"< Zurück zur Liste",copyOtp:"OTP kopieren",source:"Quelle",loadMore:"Ältere E-Mails laden",copied:"Kopiert!",otpCopied:"OTP kopiert: ",addrCopied:"E-Mail-Adresse kopiert",newMail:"Neue E-Mail erhalten",noNew:"Keine neuen E-Mails",refreshed:"Postfach aktualisiert",deletedNew:"Adresse gelöscht — neue bereit",customLabel:"E-Mail-Adresse ändern",create:"Erstellen",randomNew:"Zufällige neue Adresse",vcode:"Bestätigungscode",creating:"Adresse wird erstellt…"},
+    PT:{heading:"Seu endereço de e-mail temporário",copy:"Copiar",refresh:"Atualizar",change:"Alterar",del:"Excluir",sender:"Remetente",subject:"Assunto",view:"Ver",emptyT:"Sua caixa está vazia",emptyX:"Aguardando e-mails",auto:"Atualização automática ligada · até 1.300 e-mails guardados",customLink:"Quer seu próprio nome? Crie um endereço personalizado",hero:"Mantenha o spam longe do seu e-mail real. O TempMail dá um endereço descartável, anônimo e gratuito em um toque.",back:"< Voltar à lista",copyOtp:"Copiar OTP",source:"Fonte",loadMore:"Carregar e-mails antigos",copied:"Copiado!",otpCopied:"OTP copiado: ",addrCopied:"Endereço copiado",newMail:"Novo e-mail recebido",noNew:"Sem novos e-mails",refreshed:"Caixa atualizada",deletedNew:"Endereço excluído — novo pronto",customLabel:"Altere seu endereço",create:"Criar",randomNew:"Novo endereço aleatório",vcode:"Código de verificação",creating:"Criando seu endereço…"},
+    RU:{heading:"Ваш временный адрес почты",copy:"Копировать",refresh:"Обновить",change:"Сменить",del:"Удалить",sender:"Отправитель",subject:"Тема",view:"Открыть",emptyT:"Ваш ящик пуст",emptyX:"Ожидание входящих писем",auto:"Автообновление включено · ящик хранит до 1 300 писем",customLink:"Нужно своё имя? Создайте свой адрес",hero:"Держите спам подальше от настоящей почты. TempMail даёт временный анонимный и полностью бесплатный адрес в одно касание.",back:"< Назад к списку",copyOtp:"Копировать код",source:"Источник",loadMore:"Загрузить старые письма",copied:"Скопировано!",otpCopied:"Код скопирован: ",addrCopied:"Адрес скопирован",newMail:"Получено новое письмо",noNew:"Новых писем нет",refreshed:"Ящик обновлён",deletedNew:"Адрес удалён — новый готов",customLabel:"Сменить адрес почты",create:"Создать",randomNew:"Случайный новый адрес",vcode:"Код подтверждения",creating:"Создание адреса…"},
+    AR:{heading:"عنوان بريدك الإلكتروني المؤقت",copy:"نسخ",refresh:"تحديث",change:"تغيير",del:"حذف",sender:"المرسل",subject:"الموضوع",view:"عرض",emptyT:"صندوق الوارد فارغ",emptyX:"بانتظار الرسائل الواردة",auto:"التحديث التلقائي يعمل · يحتفظ الصندوق بما يصل إلى 1300 رسالة",customLink:"تريد اسمك الخاص؟ أنشئ عنوانًا مخصصًا",hero:"أبعد الرسائل المزعجة عن بريدك الحقيقي. يمنحك TempMail عنوانًا مؤقتًا ومجهولًا ومجانيًا تمامًا بلمسة واحدة.",back:"< العودة إلى القائمة",copyOtp:"نسخ الرمز",source:"المصدر",loadMore:"تحميل الرسائل القديمة",copied:"تم النسخ!",otpCopied:"تم نسخ الرمز: ",addrCopied:"تم نسخ العنوان",newMail:"وصلت رسالة جديدة",noNew:"لا رسائل جديدة",refreshed:"تم تحديث الصندوق",deletedNew:"حُذف العنوان — الجديد جاهز",customLabel:"غيّر عنوان بريدك",create:"إنشاء",randomNew:"عنوان عشوائي جديد",vcode:"رمز التحقق",creating:"جارٍ إنشاء عنوانك…"},
+    ID:{heading:"Alamat Email Sementara Anda",copy:"Salin",refresh:"Muat ulang",change:"Ganti",del:"Hapus",sender:"Pengirim",subject:"Subjek",view:"Lihat",emptyT:"Kotak masuk Anda kosong",emptyX:"Menunggu email masuk",auto:"Muat ulang otomatis aktif · kotak masuk menyimpan hingga 1.300 email",customLink:"Ingin nama sendiri? Buat alamat khusus",hero:"Jauhkan spam dari kotak masuk asli Anda. TempMail memberi alamat sekali pakai yang anonim dan gratis dalam satu ketukan.",back:"< Kembali ke daftar",copyOtp:"Salin OTP",source:"Sumber",loadMore:"Muat email lama",copied:"Tersalin!",otpCopied:"OTP tersalin: ",addrCopied:"Alamat email tersalin",newMail:"Email baru diterima",noNew:"Tidak ada email baru",refreshed:"Kotak masuk dimuat ulang",deletedNew:"Alamat dihapus — yang baru siap",customLabel:"Ganti alamat email Anda",create:"Buat",randomNew:"Alamat acak baru",vcode:"Kode verifikasi",creating:"Membuat alamat Anda…"},
+    TR:{heading:"Geçici E-posta Adresiniz",copy:"Kopyala",refresh:"Yenile",change:"Değiştir",del:"Sil",sender:"Gönderen",subject:"Konu",view:"Görüntüle",emptyT:"Gelen kutunuz boş",emptyX:"Gelen e-postalar bekleniyor",auto:"Otomatik yenileme açık · gelen kutusu 1.300 e-postaya kadar saklar",customLink:"Kendi adınızı mı istiyorsunuz? Özel adres oluşturun",hero:"Spam'i gerçek kutunuzdan uzak tutun. TempMail tek dokunuşla geçici, anonim ve tamamen ücretsiz bir adres verir.",back:"< Listeye dön",copyOtp:"OTP'yi kopyala",source:"Kaynak",loadMore:"Eski e-postaları yükle",copied:"Kopyalandı!",otpCopied:"OTP kopyalandı: ",addrCopied:"E-posta adresi kopyalandı",newMail:"Yeni e-posta alındı",noNew:"Yeni e-posta yok",refreshed:"Gelen kutusu yenilendi",deletedNew:"Adres silindi — yenisi hazır",customLabel:"E-posta adresinizi değiştirin",create:"Oluştur",randomNew:"Rastgele yeni adres",vcode:"Doğrulama kodu",creating:"Adresiniz oluşturuluyor…"}
+  };
+  var lang = "EN";
+  try { lang = localStorage.getItem(LANG_KEY) || "EN"; } catch(e){}
+  function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.EN[k] || k; }
+  function setText(id, txt){ var e = document.getElementById(id); if (e) e.textContent = txt; }
+  function applyLang(){
+    document.documentElement.lang = lang.toLowerCase();
+    document.documentElement.dir = (lang === "AR" || lang === "HE") ? "rtl" : "ltr";
+    setText("mainHeading", t("heading")); setText("heroNote", t("hero"));
+    setText("customLink", t("customLink")); setText("customLabel", t("customLabel"));
+    setText("customCreateLbl", t("create")); setText("newBtnLbl", t("randomNew"));
+    setText("hSender", t("sender")); setText("hSubject", t("subject")); setText("hView", t("view"));
+    setText("autoNote", t("auto")); setText("emptyTitle", t("emptyT")); setText("emptyText", t("emptyX"));
+    setText("loadMoreLbl", t("loadMore")); setText("backLbl", t("back"));
+    setText("rCopyCodeLbl", t("copyOtp")); setText("otpCopyLbl", t("copyOtp"));
+    setText("rSourceLbl", t("source")); setText("rDeleteLbl", t("del")); setText("otpLbl", t("vcode"));
+    setText("copiedTip", t("copied"));
+    Array.prototype.forEach.call(document.querySelectorAll(".strip-lbl"), function(el){
+      var k = el.getAttribute("data-lbl");
+      el.textContent = t(k === "delete" ? "del" : k);
+    });
+    els.langBtn.textContent = "🌐 " + lang;
+    Array.prototype.forEach.call(els.langMenu.children, function(b){
+      b.className = b.getAttribute("data-lang") === lang ? "on" : "";
+    });
+    if (!account()) els.address.textContent = t("creating");
+  }
 
   function loadAccounts(){
     try {
@@ -741,6 +891,11 @@
     if (m) return { name: m[1].replace(/^"|"$/g, "").trim(), address: m[2].trim() };
     return { name: "", address: str };
   }
+  function decodeEntities(str){
+    var ta = document.createElement("textarea");
+    ta.innerHTML = String(str || "");
+    return ta.value;
+  }
   function stripHtml(html){
     var div = document.createElement("div");
     div.innerHTML = String(html || "");
@@ -750,8 +905,8 @@
     var ts = parseInt(m.mail_timestamp, 10);
     return {
       id: String(m.mail_id),
-      from: parseFrom(m.mail_from),
-      subject: m.mail_subject || "",
+      from: parseFrom(decodeEntities(m.mail_from || "").trim()),
+      subject: decodeEntities(m.mail_subject || "").trim(),
       intro: stripHtml(m.mail_excerpt || "").trim(),
       createdAt: ts ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
       seen: m.mail_read === true || m.mail_read === 1 || m.mail_read === "1"
@@ -767,20 +922,30 @@
   }
   function renderAddress(){
     var acc = account();
-    els.address.textContent = acc ? acc.address : "Creating your address…";
-    els.address.style.fontSize = acc && acc.address.length > 24 ? "12.5px" : "";
+    els.address.textContent = acc ? acc.address : t("creating");
+    els.address.style.fontSize = !acc ? "" : acc.address.length > 28 ? "11.5px" : acc.address.length > 24 ? "12.5px" : "";
     els.copyBtn.disabled = !acc;
     els.copyCircle.disabled = !acc;
     els.statusDot.className = "dot" + (acc ? "" : " busy");
+    if (acc && els.qrPanel.className.indexOf("show") !== -1)
+      els.qrImg.src = qrUrl(acc.address);
     if (accounts.length > 1){
       els.accounts.className = "accounts show";
       els.accounts.innerHTML = accounts.map(function(a,i){
-        return '<button class="chip' + (i===active ? " active" : "") + '" data-i="' + i + '">' + esc(a.address) + "</button>";
+        return '<span class="chip' + (i===active ? " active" : "") + '">' +
+          '<button class="chip-main" type="button" data-i="' + i + '">' + esc(a.address) + "</button>" +
+          '<button class="chip-x" type="button" data-x="' + i + '" aria-label="Delete ' + esc(a.address) + '">×</button></span>';
       }).join("");
-      Array.prototype.forEach.call(els.accounts.children, function(chip){
+      Array.prototype.forEach.call(els.accounts.querySelectorAll(".chip-main"), function(chip){
         chip.addEventListener("click", function(){
           active = parseInt(chip.getAttribute("data-i"), 10);
           saveAccounts(); currentMessages=[]; totalMessages=0; loadedPages=1; closeReader(); renderAddress(); renderMessages(); refreshInbox(true);
+        });
+      });
+      Array.prototype.forEach.call(els.accounts.querySelectorAll(".chip-x"), function(x){
+        x.addEventListener("click", function(e){
+          e.stopPropagation();
+          deleteAddressAt(parseInt(x.getAttribute("data-x"), 10));
         });
       });
     } else {
@@ -788,13 +953,16 @@
       els.accounts.innerHTML = "";
     }
   }
+  function qrUrl(addr){
+    return "https://api.qrserver.com/v1/create-qr-code/?size=380x380&margin=0&data=" + encodeURIComponent(addr);
+  }
   function avatarColor(str){
     var colors = ["#0f766e","#175cd3","#b54708","#6941c6","#c11574","#027a48","#363f72"];
     var h = 0; for (var i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) >>> 0;
     return colors[h % colors.length];
   }
   function renderMessages(){
-    els.count.textContent = totalMessages || currentMessages.length;
+    els.count.textContent = currentMessages.length;
     var canLoadMore = !isGuerrilla(account()) &&
       currentMessages.length < Math.min(totalMessages, MAX_MAILS);
     els.loadMoreWrap.style.display = canLoadMore ? "block" : "none";
@@ -805,71 +973,96 @@
     els.messages.innerHTML = currentMessages.map(function(m){
       var from = (m.from && (m.from.name || m.from.address)) || "Unknown sender";
       var otp = findOtp((m.subject||"") + " " + (m.intro||""));
-      return '<button class="msg' + (m.seen ? " seen" : "") + '" data-id="' + esc(m.id) + '">' +
-        '<span class="msg-from">' + (m.seen ? "" : '<span class="unread"></span>') + esc(from) + "</span>" +
+      return '<div class="msg' + (m.seen ? " seen" : "") + '" data-id="' + esc(m.id) + '" role="button" tabindex="0">' +
+        '<span class="msg-from">' + (m.seen ? "" : '<span class="unread"></span>') +
+          '<span class="msg-from-text">' + esc(from) + "</span></span>" +
         '<span class="msg-subject-wrap"><span class="msg-subject">' + esc(m.subject || "(no subject)") + "</span>" +
         '<span class="msg-intro">' + esc(m.intro || "") + "</span>" +
-        (otp ? '<span class="otp-chip">CODE ' + esc(otp) + "</span>" : "") + "</span>" +
+        (otp ? '<span class="otp-row"><span class="otp-chip">CODE ' + esc(otp) + "</span>" +
+          '<button class="copy-otp-btn" type="button" data-otp="' + esc(otp) + '">' + esc(t("copyOtp")) + "</button></span>" : "") +
+        "</span>" +
         '<span class="msg-view"><span class="time">' + esc(timeAgo(m.createdAt)) + '</span><span class="arrow">&gt;</span></span>' +
-      "</button>";
+      "</div>";
     }).join("");
     Array.prototype.forEach.call(els.messages.children, function(row){
       row.addEventListener("click", function(){ openMessage(row.getAttribute("data-id")); });
+      row.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openMessage(row.getAttribute("data-id")); }
+      });
+    });
+    Array.prototype.forEach.call(els.messages.querySelectorAll(".copy-otp-btn"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        copyText(btn.getAttribute("data-otp"), t("otpCopied") + btn.getAttribute("data-otp"));
+      });
     });
   }
-  function refreshInbox(manual){
+  // Merge, never replace: a mail once shown (OTP!) stays in the inbox
+  // until the user deletes the mail or the address, even if the
+  // provider's next check returns an empty/shorter list.
+  function mergeMessages(incoming){
+    var byId = {};
+    currentMessages.forEach(function(m){ byId[m.id] = m; });
+    var fresh = [];
+    incoming.forEach(function(m){
+      if (byId[m.id]){
+        var old = byId[m.id];
+        old.seen = old.seen || m.seen;
+        if (!old.subject && m.subject) old.subject = m.subject;
+        if (!old.intro && m.intro) old.intro = m.intro;
+        if ((!old.from || !(old.from.name || old.from.address)) && m.from) old.from = m.from;
+      } else {
+        byId[m.id] = m;
+        if (!m.seen) fresh.push(m);
+      }
+    });
+    currentMessages = Object.keys(byId).map(function(k){ return byId[k]; })
+      .sort(function(a,b){ return new Date(b.createdAt) - new Date(a.createdAt); })
+      .slice(0, MAX_MAILS);
+    return fresh;
+  }
+  function refreshInbox(manual, opts){
+    opts = opts || {};
     if (!account() || refreshing) return Promise.resolve();
     refreshing = true;
-    if (manual) els.refreshBtn.className = "strip-btn spinning";
+    var spinStart = Date.now();
+    els.refreshBtn.className = "strip-btn spinning";
+    var hadMessages = currentMessages.length > 0;
+    var done = function(fresh){
+      var wait = Math.max(0, 450 - (Date.now() - spinStart));
+      setTimeout(function(){ els.refreshBtn.className = "strip-btn"; }, wait);
+      refreshing = false;
+      renderMessages();
+      if (opts.footerToast) toast(t("refreshed"));
+      else if (manual) toast(fresh && fresh.length ? t("newMail") : t("noNew"));
+      else if (fresh && fresh.length && hadMessages)
+        toast(fresh.length === 1 ? t("newMail") : fresh.length + " × " + t("newMail"));
+    };
+    var fail = function(){
+      els.refreshBtn.className = "strip-btn";
+      refreshing = false;
+      if (manual) toast("Could not refresh inbox. Check your connection.", true);
+    };
     if (isGuerrilla(account())){
       return guerrilla({ f: "check_email", seq: 0, sid_token: account().sid })
         .then(function(data){
           var list = ((data && data.list) || []).map(mapGuerrillaMessage);
-          list.sort(function(a, b){ return new Date(b.createdAt) - new Date(a.createdAt); });
-          var known = {};
-          var hadMessages = currentMessages.length > 0;
-          currentMessages.forEach(function(m){ known[m.id] = true; });
-          var fresh = list.filter(function(m){ return !known[m.id] && !m.seen; });
-          currentMessages = list;
-          totalMessages = list.length;
-          renderMessages();
-          if (fresh.length && hadMessages && !manual)
-            toast(fresh.length === 1 ? "New mail received" : fresh.length + " new mails received");
-        }).catch(function(){
-          if (manual) toast("Could not refresh inbox. Check your connection.", true);
-        }).then(function(){
-          refreshing = false;
-          els.refreshBtn.className = "strip-btn";
-        });
+          var fresh = mergeMessages(list);
+          totalMessages = Math.max(totalMessages, currentMessages.length);
+          done(fresh);
+        }).catch(fail);
     }
     return authed("/messages?page=1").then(function(data){
       var list = members(data);
-      totalMessages = totalOf(data, list);
-      var known = {};
-      var hadMessages = currentMessages.length > 0;
-      currentMessages.forEach(function(m){ known[m.id] = true; });
-      var fresh = list.filter(function(m){ return !known[m.id] && !m.seen; });
-      if (loadedPages > 1){
-        var inFirstPage = {};
-        list.forEach(function(m){ inFirstPage[m.id] = true; });
-        currentMessages = list.concat(currentMessages.filter(function(m){ return !inFirstPage[m.id]; }))
-          .slice(0, MAX_MAILS);
-      } else {
-        currentMessages = list;
-      }
-      renderMessages();
-      if (fresh.length && hadMessages && !manual)
-        toast(fresh.length === 1 ? "New mail received" : fresh.length + " new mails received");
-    }).catch(function(err){
-      if (manual) toast("Could not refresh inbox. Check your connection.", true);
-    }).then(function(){
-      refreshing = false;
-      els.refreshBtn.className = "strip-btn";
-    });
+      totalMessages = Math.max(totalOf(data, list), currentMessages.length);
+      var fresh = mergeMessages(list);
+      totalMessages = Math.max(totalMessages, currentMessages.length);
+      done(fresh);
+    }).catch(fail);
   }
 
   function closeReader(){
-    openMessageId = null; openOtp = null;
+    openMessageId = null; openOtp = null; openMessageData = null;
     els.reader.className = "reader";
     els.listView.style.display = "block";
   }
@@ -891,8 +1084,8 @@
             if (!m) throw new Error("empty");
             var ts = parseInt(m.mail_timestamp, 10);
             return {
-              from: parseFrom(m.mail_from),
-              subject: m.mail_subject || "",
+              from: parseFrom(decodeEntities(m.mail_from || "").trim()),
+              subject: decodeEntities(m.mail_subject || "").trim(),
               createdAt: ts ? new Date(ts * 1000).toISOString() : new Date().toISOString(),
               text: stripHtml(m.mail_body || ""),
               html: m.mail_body ? [m.mail_body] : [],
@@ -903,6 +1096,7 @@
       : authed("/messages/" + encodeURIComponent(id));
     fetchMessage.then(function(m){
       if (openMessageId !== id) return;
+      openMessageData = m;
       var fromName = (m.from && m.from.name) || "";
       var fromAddr = (m.from && m.from.address) || "";
       els.rSubject.textContent = m.subject || "(no subject)";
@@ -949,6 +1143,8 @@
         });
       }
 
+      currentMessages.forEach(function(x){ if (x.id === id && !x.seen){ x.seen = true; } });
+      renderMessages();
       if (!m.seen && !isGuerrilla(account())){
         authed("/messages/" + encodeURIComponent(id), {
           method:"PATCH", body:{ seen:true }, contentType:"application/merge-patch+json"
@@ -1014,13 +1210,27 @@
   });
 
   /* ---------- Actions ---------- */
-  els.copyBtn.addEventListener("click", function(){
-    if (account()) copyText(account().address, "Email address copied");
-  });
+  var tipTimer = null;
+  function copyAddress(){
+    if (!account()) return;
+    copyText(account().address, t("addrCopied"));
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(els.address);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+    } catch(e){}
+    els.copiedTip.textContent = t("copied");
+    els.copiedTip.className = "copied-tip show";
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function(){ els.copiedTip.className = "copied-tip"; }, 1800);
+  }
+  els.copyBtn.addEventListener("click", copyAddress);
+  els.address.addEventListener("click", copyAddress);
   els.refreshBtn.addEventListener("click", function(){ refreshInbox(true); });
   els.backBtn.addEventListener("click", function(){ closeReader(); refreshInbox(false); });
-  els.otpCopy.addEventListener("click", function(){ if (openOtp) copyText(openOtp, "Code copied"); });
-  els.rCopyCode.addEventListener("click", function(){ if (openOtp) copyText(openOtp, "Code copied"); });
+  els.otpCopy.addEventListener("click", function(){ if (openOtp) copyText(openOtp, t("otpCopied") + openOtp); });
+  els.rCopyCode.addEventListener("click", function(){ if (openOtp) copyText(openOtp, t("otpCopied") + openOtp); });
   els.rDelete.addEventListener("click", function(){
     if (!openMessageId) return;
     var id = openMessageId;
@@ -1035,7 +1245,7 @@
   });
 
   els.newBtn.addEventListener("click", function(){
-    setBusy(true, "Creating new address…");
+    setBusy(true, t("creating"));
     createRandom().then(function(acc){
       currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages(); refreshInbox(false);
       toast("New address ready: " + acc.address);
@@ -1092,26 +1302,39 @@
     if (e.key === "Enter") els.customCreate.click();
   });
 
-  els.deleteBtn.addEventListener("click", function(){
-    var acc = account();
-    if (!acc) return;
-    if (!confirm("Delete " + acc.address + "?\n\nIts inbox will be gone forever.")) return;
-    var done = function(){
-      accounts.splice(active, 1);
-      active = accounts.length ? 0 : -1;
-      saveAccounts();
-      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderMessages();
-      if (account()){ renderAddress(); refreshInbox(true); toast("Address deleted"); }
-      else {
-        setBusy(true, "Creating your address…");
-        createRandom().then(function(){ renderAddress(); toast("Address deleted — new one ready"); })
-          .catch(function(){ renderAddress(); toast("Address deleted", false); });
-      }
-    };
-    var deleteAddress = isGuerrilla(acc)
+  // Delete = one tap, like the reference site: address is destroyed
+  // and a fresh random address appears immediately. No confirmation.
+  function deleteAddressAt(index){
+    var acc = accounts[index];
+    if (!acc) return Promise.resolve();
+    var wasActive = index === active;
+    var serverDelete = isGuerrilla(acc)
       ? guerrilla({ f: "forget_me", email_addr: acc.address, sid_token: acc.sid })
       : authed("/accounts/" + encodeURIComponent(acc.id), { method:"DELETE" });
-    deleteAddress.then(done).catch(done); // remove locally even if server already cleaned it up
+    return serverDelete.catch(function(){}).then(function(){
+      var cur = accounts.indexOf(acc);
+      if (cur !== -1) accounts.splice(cur, 1);
+      if (tenAddress === acc.address) stopTenMinute();
+      if (wasActive){
+        saveAccounts();
+        currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderMessages();
+        setBusy(true, t("creating"));
+        return createRandom().then(function(){
+          renderAddress(); renderMessages(); refreshInbox(false);
+          toast(t("deletedNew"));
+        }).catch(function(){
+          active = accounts.length ? 0 : -1; saveAccounts();
+          renderAddress(); renderMessages(); toast(t("deletedNew"));
+        });
+      } else {
+        if (active > cur) active--;
+        saveAccounts(); renderAddress();
+        toast("Address removed: " + acc.address);
+      }
+    });
+  }
+  els.deleteBtn.addEventListener("click", function(){
+    if (account()) deleteAddressAt(active);
   });
 
   document.addEventListener("visibilitychange", function(){
@@ -1122,21 +1345,381 @@
   }, REFRESH_MS);
 
 
-  els.copyCircle.addEventListener("click", function(){
-    if (account()) copyText(account().address, "Email address copied");
-  });
+  els.copyCircle.addEventListener("click", copyAddress);
   els.qrBtn.addEventListener("click", function(){
     if (!account()) return;
     var show = els.qrPanel.className.indexOf("show") === -1;
-    if (show) els.qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=380x380&margin=0&data=" +
-      encodeURIComponent(account().address);
+    if (show) els.qrImg.src = qrUrl(account().address);
     els.qrPanel.className = "qr-panel" + (show ? " show" : "");
   });
-  els.virtualBtn.addEventListener("click", function(){ toast("Virtual Number jald aa raha hai"); });
-  els.premiumBtn.addEventListener("click", function(){ toast("Sab kuch free hai — Premium ki zaroorat nahi"); });
+  els.virtualBtn.addEventListener("click", openVirtualNumber);
+  els.premiumBtn.addEventListener("click", openPremium);
   els.footChange.addEventListener("click", function(e){ e.preventDefault(); openCustomPanel(); });
-  els.footRefresh.addEventListener("click", function(e){ e.preventDefault(); refreshInbox(true); });
-  els.footDelete.addEventListener("click", function(e){ e.preventDefault(); els.deleteBtn.click(); });
+  els.footRefresh.addEventListener("click", function(e){
+    e.preventDefault();
+    document.querySelector(".inbox-card").scrollIntoView({ behavior:"smooth" });
+    refreshInbox(true, { footerToast:true });
+  });
+  els.footDelete.addEventListener("click", function(e){
+    e.preventDefault();
+    window.scrollTo({ top:0, behavior:"smooth" });
+    if (account()) deleteAddressAt(active);
+  });
+  var footHome = document.getElementById("footHome");
+  if (footHome) footHome.addEventListener("click", function(e){
+    e.preventDefault(); window.scrollTo({ top:0, behavior:"smooth" }); refreshInbox(false);
+  });
+  els.logoBtn.addEventListener("click", function(){
+    window.scrollTo({ top:0, behavior:"smooth" }); refreshInbox(false);
+  });
+
+
+  /* ---------- Modal system ---------- */
+  function openModal(html, opts){
+    opts = opts || {};
+    els.modalCard.className = "modal-card" + (opts.dark ? " dark" : "") + (opts.wide ? " wide" : "");
+    els.modalCard.innerHTML = '<button class="modal-x" type="button" aria-label="Close">×</button>' + html;
+    els.modalOverlay.className = "modal-overlay show";
+    document.body.style.overflow = "hidden";
+    els.modalCard.querySelector(".modal-x").addEventListener("click", closeModal);
+    els.modalOverlay.scrollTop = 0;
+  }
+  function closeModal(){
+    els.modalOverlay.className = "modal-overlay";
+    document.body.style.overflow = "";
+  }
+  els.modalOverlay.addEventListener("click", function(e){
+    if (e.target === els.modalOverlay) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ closeModal(); els.langMenu.className = "lang-menu"; }
+  });
+  function modalBtn(id){ return document.getElementById(id); }
+
+  /* ---------- Premium (free) ---------- */
+  function openPremium(){
+    openModal(
+      "<h2>TempMail Premium</h2>" +
+      "<p>Every Premium feature is switched on for everyone right now — no payment, no account, no card.</p>" +
+      '<div class="toggle-row"><button type="button" id="premMonth" class="on">1 month</button>' +
+      '<button type="button" id="premYear">1 year<span class="save-badge">Save 50%</span></button></div>' +
+      '<div class="price-big">₹0 <small id="premPer">/ month — free forever</small></div>' +
+      '<ul class="tick-list">' +
+      "<li>Private domains</li><li>Custom addresses with your own name</li>" +
+      "<li>Mail forwarding</li><li>No ads, ever</li><li>Mobile app (add to home screen)</li>" +
+      "<li>Multiple addresses &amp; devices</li><li>1,300 mails kept in the inbox</li>" +
+      "<li>Priority support</li></ul>" +
+      '<table class="cmp"><tr><th>Feature</th><th>Free</th><th>Premium</th></tr>' +
+      "<tr><td>Temporary addresses</td><td>Unlimited</td><td>Unlimited</td></tr>" +
+      "<tr><td>Custom name</td><td>Yes</td><td>Yes</td></tr>" +
+      "<tr><td>Inbox size</td><td>1,300 mails</td><td>1,300 mails</td></tr>" +
+      "<tr><td>OTP auto-detect + copy</td><td>Yes</td><td>Yes</td></tr>" +
+      "<tr><td>Ads</td><td>None</td><td>None</td></tr>" +
+      "<tr><td>Price</td><td>₹0</td><td>₹0</td></tr></table>" +
+      '<div class="modal-actions"><button class="btn btn-teal" id="premCta" type="button">Use everything free</button></div>',
+      { dark:true });
+    var month = modalBtn("premMonth"), year = modalBtn("premYear"), per = modalBtn("premPer");
+    month.addEventListener("click", function(){
+      month.className = "on"; year.className = ""; per.textContent = "/ month — free forever";
+    });
+    year.addEventListener("click", function(){
+      year.className = "on"; month.className = ""; per.textContent = "/ year — free forever (you save 50% of ₹0)";
+    });
+    modalBtn("premCta").addEventListener("click", function(){
+      closeModal(); window.scrollTo({ top:0, behavior:"smooth" });
+      toast("Sab kuch free hai — enjoy karo!");
+    });
+  }
+
+  /* ---------- Virtual Number ---------- */
+  var COUNTRIES = [
+    ["🇮🇳","India","Asia",1],["🇺🇸","United States","North America",1],["🇬🇧","United Kingdom","Europe",1],
+    ["🇨🇦","Canada","North America",1],["🇦🇺","Australia","Oceania",0],["🇩🇪","Germany","Europe",1],
+    ["🇫🇷","France","Europe",0],["🇳🇱","Netherlands","Europe",0],["🇪🇸","Spain","Europe",0],
+    ["🇮🇹","Italy","Europe",0],["🇵🇱","Poland","Europe",0],["🇸🇪","Sweden","Europe",0],
+    ["🇮🇩","Indonesia","Asia",1],["🇵🇭","Philippines","Asia",0],["🇻🇳","Vietnam","Asia",0],
+    ["🇹🇭","Thailand","Asia",0],["🇲🇾","Malaysia","Asia",0],["🇸🇬","Singapore","Asia",0],
+    ["🇯🇵","Japan","Asia",0],["🇰🇷","South Korea","Asia",0],["🇧🇷","Brazil","South America",0],
+    ["🇲🇽","Mexico","North America",0],["🇿🇦","South Africa","Africa",0],["🇳🇬","Nigeria","Africa",0],
+    ["🇦🇪","UAE","Asia",0],["🇹🇷","Turkey","Europe",0]
+  ];
+  function openVirtualNumber(){
+    openModal(
+      "<h2>Free Temporary Phone Numbers</h2>" +
+      "<p>Receive SMS verification codes on a temporary virtual number, without giving out your real number. " +
+      "Numbers are being set up and will be free for everyone — pick your country below.</p>" +
+      '<div style="margin-top:16px"><input class="search-input" id="vnSearch" type="search" placeholder="Search by country…"></div>' +
+      '<div class="filter-chips" id="vnChips"></div>' +
+      '<div class="country-grid" id="vnGrid"></div>',
+      { dark:true, wide:true });
+    var filters = ["All","Popular","Europe","Asia","North America","South America","Africa","Oceania"];
+    var activeFilter = "All";
+    var chips = modalBtn("vnChips"), grid = modalBtn("vnGrid"), search = modalBtn("vnSearch");
+    function renderChips(){
+      chips.innerHTML = filters.map(function(f){
+        return '<button type="button" data-f="' + f + '"' + (f===activeFilter ? ' class="on"' : "") + ">" + f + "</button>";
+      }).join("");
+      Array.prototype.forEach.call(chips.children, function(b){
+        b.addEventListener("click", function(){ activeFilter = b.getAttribute("data-f"); renderChips(); renderGrid(); });
+      });
+    }
+    function renderGrid(){
+      var q = search.value.trim().toLowerCase();
+      var list = COUNTRIES.filter(function(c){
+        if (activeFilter === "Popular" && !c[3]) return false;
+        if (activeFilter !== "All" && activeFilter !== "Popular" && c[2] !== activeFilter) return false;
+        return !q || c[1].toLowerCase().indexOf(q) !== -1;
+      });
+      grid.innerHTML = list.length ? list.map(function(c){
+        return '<div class="country-card"><span class="flag">' + c[0] + '</span><span><span class="nm">' +
+          esc(c[1]) + '</span><br><span class="ct">Numbers coming soon</span></span>' +
+          '<button class="btn btn-teal" type="button" data-country="' + esc(c[1]) + '">Get Number</button></div>';
+      }).join("") : "<p>No country matches your search.</p>";
+      Array.prototype.forEach.call(grid.querySelectorAll("[data-country]"), function(b){
+        b.addEventListener("click", function(){ virtualDetail(b.getAttribute("data-country")); });
+      });
+    }
+    search.addEventListener("input", renderGrid);
+    renderChips(); renderGrid();
+  }
+  function virtualDetail(country){
+    openModal(
+      "<h2>" + esc(country) + " virtual number</h2>" +
+      "<p>Temporary " + esc(country) + " numbers for SMS OTP are coming soon, and they will be free — " +
+      "no payment and no sign-up. We will not show you a fake number or a fake SMS inbox.</p>" +
+      "<p style='margin-top:10px'>Meanwhile, your temporary email above already receives email OTPs instantly.</p>" +
+      '<div class="modal-actions"><button class="btn btn-teal" id="vnNotify" type="button">Notify me — it\'s free</button>' +
+      '<button class="btn btn-outline" id="vnBack" type="button">All countries</button></div>',
+      { dark:true });
+    modalBtn("vnNotify").addEventListener("click", function(){
+      try { localStorage.setItem("tempmail.vn.notify", country); } catch(e){}
+      toast("Done! " + country + " numbers aate hi yahi dikhenge — free.");
+      closeModal();
+    });
+    modalBtn("vnBack").addEventListener("click", openVirtualNumber);
+  }
+
+  /* ---------- App / extension modal ---------- */
+  var installPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); installPrompt = e;
+  });
+  function openAppModal(store){
+    openModal(
+      "<h2>TempMail app</h2>" +
+      "<p>You do not need the " + esc(store) + " — this website works like an app and is completely free. " +
+      "Add it to your home screen and it opens full-screen, just like an installed app.</p>" +
+      "<h3>Android (Chrome)</h3><ul><li>Tap the ⋮ menu</li><li>Tap <strong>Add to Home screen</strong> / <strong>Install app</strong></li><li>Tap <strong>Install</strong></li></ul>" +
+      "<h3>iPhone (Safari)</h3><ul><li>Tap the Share button</li><li>Tap <strong>Add to Home Screen</strong></li><li>Tap <strong>Add</strong></li></ul>" +
+      '<div class="modal-actions"><button class="btn btn-teal" id="appInstall" type="button">Install TempMail app</button>' +
+      '<button class="btn btn-outline" id="appClose" type="button">Use in browser</button></div>');
+    modalBtn("appInstall").addEventListener("click", function(){
+      if (installPrompt){
+        installPrompt.prompt();
+        installPrompt.userChoice.then(function(){ installPrompt = null; closeModal(); });
+      } else {
+        toast("Browser menu se “Add to Home screen” dabao — app ban jayega");
+      }
+    });
+    modalBtn("appClose").addEventListener("click", closeModal);
+  }
+  function openSoonModal(name){
+    openModal(
+      "<h2>TempMail for " + esc(name) + "</h2>" +
+      "<p>The " + esc(name) + " version is coming soon and will be free. " +
+      "Until then, this website does everything — temporary address, instant OTP copy, 1,300-mail inbox — on any device.</p>" +
+      '<div class="modal-actions"><button class="btn btn-teal" id="soonOk" type="button">Use the website — free</button></div>');
+    modalBtn("soonOk").addEventListener("click", function(){
+      closeModal(); window.scrollTo({ top:0, behavior:"smooth" });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-app-badge]"), function(b){
+    b.addEventListener("click", function(){ openAppModal(b.getAttribute("data-app-badge")); });
+  });
+  var FOOT_BADGES = ["App Store","Google Play","Amazon","Chrome","Firefox","Slack","Telegram"];
+  els.footBadges.innerHTML = FOOT_BADGES.map(function(n){
+    return '<button class="store-badge" type="button" data-foot-badge="' + n + '">' + n + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(els.footBadges.children, function(b){
+    b.addEventListener("click", function(){
+      var n = b.getAttribute("data-foot-badge");
+      if (n === "App Store" || n === "Google Play" || n === "Amazon") openAppModal(n);
+      else openSoonModal(n);
+    });
+  });
+
+  /* ---------- Footer pages ---------- */
+  var PAGES = {
+    privacy:["Privacy Policy","<p>TempMail is built to know as little about you as possible.</p><ul><li>No sign-up, no password, no personal details are asked.</li><li>Your temporary addresses are saved only in your own browser (localStorage). We do not run a database of users.</li><li>Mail is delivered by free disposable-mail services; anyone who knows an address and can open this browser can read its inbox, so never use it for bank or main accounts.</li><li>Deleting an address removes it from this browser and asks the mail service to destroy it.</li><li>We do not sell data. There are no ads and no trackers added by us.</li></ul>"],
+    terms:["Terms of Use","<p>By using TempMail you agree to the following:</p><ul><li>TempMail is a free, receive-only temporary email service. You cannot send mail from a temporary address.</li><li>Do not use it for anything illegal, for spam, or to bypass bans and security checks you are not allowed to bypass.</li><li>Addresses and mail can be cleaned up by the underlying mail services at any time; nothing here is guaranteed storage.</li><li>Never use a temporary address for banking, government, or account-recovery purposes.</li><li>The service is provided “as is”, without warranty, and may change or stop at any time.</li></ul>"],
+    faq:["Frequently Asked Questions","<h3>How long does my address last?</h3><p>It is saved in this browser and stays until you delete it, though the mail service may clean up very old unused addresses.</p><h3>Can I send email?</h3><p>No — TempMail is receive-only, which is exactly what OTPs and sign-up links need.</p><h3>How many mails can I keep?</h3><p>Up to 1,300 mails are shown in the inbox, and mails stay until you delete them or the address.</p><h3>Why did my OTP not arrive?</h3><p>Wait a few seconds and tap Refresh. Some senders block disposable domains; tap Change for a fresh address and try again.</p><h3>Is it really free?</h3><p>Yes — every feature, including custom names and multiple addresses, is free.</p>"],
+    contacts:["Contacts","<p>TempMail runs on <strong>nexabattle.com</strong>. For questions, bug reports or feature requests, reach the owner through the website and mention “TempMail” in your message.</p><p style='margin-top:10px'>Please do not send passwords, OTPs or payment details — we will never ask for them.</p>"],
+    advertising:["Advertising","<p>TempMail currently shows no ads, and that is deliberate: a clean, fast inbox is the product.</p><p style='margin-top:10px'>If you are interested in sponsoring the service in a way that does not track users or slow the inbox, contact us through the Contacts page with “Advertising” in the subject.</p>"],
+    api:["TempMail API","<p>The website talks to a small free JSON API on this same domain. You can use the same endpoints in your own tools:</p><ul>" +
+      "<li><code>GET /api/domains</code> — available mail domains</li>" +
+      "<li><code>POST /api/accounts</code> — create an address <code>{address, password}</code></li>" +
+      "<li><code>POST /api/token</code> — get a bearer token for the address</li>" +
+      "<li><code>GET /api/messages</code> — list inbox mail (bearer token)</li>" +
+      "<li><code>GET /api/messages/{id}</code> — read one mail</li>" +
+      "<li><code>DELETE /api/messages/{id}</code> / <code>DELETE /api/accounts/{id}</code> — delete mail or address</li></ul>" +
+      "<p>If the primary mail service is unreachable, the site automatically falls back to a second free disposable-mail provider in the browser, so address creation keeps working.</p>" +
+      "<p style='margin-top:10px'>Please be gentle: no bulk account creation, no spam, and cache your token instead of requesting a new one for every call.</p>"]
+  };
+  function openPage(key){
+    if (key === "premium") return openPremium();
+    if (key === "generator") return openGenerator();
+    if (key === "tenminute") return startTenMinute();
+    if (key === "articles"){
+      openModal("<h2>Articles</h2><p>Guides from this page:</p><ul>" +
+        '<li><a href="#" data-scroll="#articles">What is Disposable Temporary E-mail?</a></li>' +
+        '<li><a href="#" data-scroll="#prose">Why would you need a temporary email address?</a></li>' +
+        '<li><a href="#" data-scroll="#prose">How to use TempMail</a></li>' +
+        '<li><a href="#" data-scroll="#prose">How long does the address last?</a></li></ul>');
+      Array.prototype.forEach.call(els.modalCard.querySelectorAll("[data-scroll]"), function(a){
+        a.addEventListener("click", function(e){
+          e.preventDefault(); closeModal();
+          var target = document.querySelector(a.getAttribute("data-scroll"));
+          if (target) target.scrollIntoView({ behavior:"smooth" });
+        });
+      });
+      return;
+    }
+    var page = PAGES[key];
+    if (page) openModal("<h2>" + page[0] + "</h2>" + page[1]);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-page]"), function(a){
+    a.addEventListener("click", function(e){
+      e.preventDefault(); openPage(a.getAttribute("data-page"));
+    });
+  });
+
+  /* ---------- Email generator ---------- */
+  function openGenerator(){
+    openModal("<h2>Email Generator</h2><p>Random email addresses for testing and sign-ups. " +
+      "Tap Copy on any row, or generate a fresh list.</p>" +
+      '<div id="genList" style="margin-top:16px"></div>' +
+      '<div class="modal-actions"><button class="btn btn-teal" id="genAgain" type="button">Generate new list</button>' +
+      '<button class="btn btn-outline" id="genUse" type="button">Use first as my address</button></div>');
+    var domain = domains.length ? domains[0].domain : "guerrillamailblock.com";
+    var first = "";
+    function render(){
+      var rows = [];
+      for (var i=0;i<10;i++){
+        var addr = randomString(5 + (i % 4)) + "@" + domain;
+        if (i === 0) first = addr;
+        rows.push('<div class="gen-row"><code>' + esc(addr) + '</code>' +
+          '<button class="copy-otp-btn" type="button" data-gen="' + esc(addr) + '">Copy</button></div>');
+      }
+      modalBtn("genList").innerHTML = rows.join("");
+      Array.prototype.forEach.call(els.modalCard.querySelectorAll("[data-gen]"), function(b){
+        b.addEventListener("click", function(){
+          copyText(b.getAttribute("data-gen"), t("addrCopied"));
+        });
+      });
+    }
+    render();
+    modalBtn("genAgain").addEventListener("click", render);
+    modalBtn("genUse").addEventListener("click", function(){
+      var name = first.split("@")[0];
+      closeModal();
+      setBusy(true, t("creating"));
+      createCustom(name, domains.length ? domain : "").then(function(acc){
+        currentMessages=[]; totalMessages=0; loadedPages=1; closeReader();
+        renderAddress(); renderMessages(); refreshInbox(false);
+        window.scrollTo({ top:0, behavior:"smooth" });
+        toast("Address ready: " + acc.address);
+      }).catch(function(){ renderAddress(); toast("Could not create this address. Try again.", true); });
+    });
+  }
+
+  /* ---------- 10 Minute Mail ---------- */
+  var tenAddress = null, tenEndsAt = 0, tenTimer = null;
+  function stopTenMinute(){
+    tenAddress = null; tenEndsAt = 0;
+    clearInterval(tenTimer); tenTimer = null;
+    els.tenBanner.className = "ten-banner";
+  }
+  function tickTen(){
+    var left = Math.max(0, Math.round((tenEndsAt - Date.now()) / 1000));
+    var mm = Math.floor(left / 60), ss = left % 60;
+    els.tenClock.textContent = mm + ":" + (ss < 10 ? "0" : "") + ss;
+    if (left <= 0){
+      var addr = tenAddress;
+      stopTenMinute();
+      var idx = -1;
+      accounts.forEach(function(a,i){ if (a.address === addr) idx = i; });
+      toast("10 minutes over — address deleted");
+      if (idx !== -1) deleteAddressAt(idx);
+    }
+  }
+  function startTenMinute(){
+    closeModal();
+    setBusy(true, t("creating"));
+    createRandom().then(function(acc){
+      currentMessages=[]; totalMessages=0; loadedPages=1; closeReader();
+      renderAddress(); renderMessages(); refreshInbox(false);
+      tenAddress = acc.address;
+      tenEndsAt = Date.now() + 10 * 60 * 1000;
+      els.tenAddr.textContent = acc.address + " · auto-delete in";
+      els.tenBanner.className = "ten-banner show";
+      clearInterval(tenTimer);
+      tenTimer = setInterval(tickTen, 1000);
+      tickTen();
+      window.scrollTo({ top:0, behavior:"smooth" });
+      toast("10 Minute Mail ready: " + acc.address);
+    }).catch(function(){
+      renderAddress();
+      toast("Could not create address. Try again in a moment.", true);
+    });
+  }
+  els.tenExtend.addEventListener("click", function(){
+    if (!tenAddress) return;
+    tenEndsAt += 10 * 60 * 1000;
+    tickTen();
+    toast("+10 minutes added");
+  });
+
+  /* ---------- Reader Source ---------- */
+  els.rSource.addEventListener("click", function(){
+    var m = openMessageData;
+    if (!m){ toast("Open a mail first", true); return; }
+    var from = (m.from && m.from.name ? m.from.name + " " : "") +
+      "<" + ((m.from && m.from.address) || "") + ">";
+    var source = "From: " + from + "\n" +
+      "To: " + (account() ? account().address : "") + "\n" +
+      "Date: " + new Date(m.createdAt).toUTCString() + "\n" +
+      "Subject: " + (m.subject || "(no subject)") + "\n\n" +
+      (m.text || stripHtml((m.html || []).join("\n")) || "(empty message)");
+    openModal("<h2>Message source</h2><pre id='srcPre'>" + esc(source) + "</pre>" +
+      '<div class="modal-actions"><button class="btn btn-teal" id="srcCopy" type="button">Copy source</button>' +
+      '<button class="btn btn-outline" id="srcClose" type="button">Close</button></div>');
+    modalBtn("srcCopy").addEventListener("click", function(){ copyText(source, "Source copied"); });
+    modalBtn("srcClose").addEventListener("click", closeModal);
+  });
+
+  /* ---------- Language menu ---------- */
+  els.langMenu.innerHTML = LANGS.map(function(l){
+    return '<button type="button" data-lang="' + l[0] + '"><span>' + l[1] + "</span><span>" +
+      l[0] + " · " + esc(l[2]) + "</span></button>";
+  }).join("");
+  els.langBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    els.langMenu.className = "lang-menu" + (els.langMenu.className.indexOf("show") === -1 ? " show" : "");
+  });
+  document.addEventListener("click", function(e){
+    if (!els.langMenu.contains(e.target) && e.target !== els.langBtn)
+      els.langMenu.className = "lang-menu";
+  });
+  Array.prototype.forEach.call(els.langMenu.children, function(b){
+    b.addEventListener("click", function(){
+      lang = b.getAttribute("data-lang");
+      try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
+      els.langMenu.className = "lang-menu";
+      applyLang(); renderMessages();
+      toast(lang === "HI" ? "भाषा हिन्दी हो गई" : "Language: " + lang);
+    });
+  });
+  applyLang();
 
   /* ---------- Start ---------- */
   fetchDomains().catch(ensureDomainOption);
@@ -1150,14 +1733,14 @@
         active = accounts.length ? 0 : -1;
         saveAccounts();
         if (!account()){
-          setBusy(true, "Creating your address…");
+          setBusy(true, t("creating"));
           createRandom().then(function(){ renderAddress(); currentMessages=[]; totalMessages=0; loadedPages=1; renderMessages(); })
             .catch(function(){ renderAddress(); });
         } else { renderAddress(); refreshInbox(true); }
       }
     });
   } else {
-    setBusy(true, "Creating your address…");
+    setBusy(true, t("creating"));
     createRandom().then(function(){
       renderAddress(); renderMessages(); refreshInbox(false);
     }).catch(function(){
