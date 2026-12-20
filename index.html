@@ -722,11 +722,15 @@
     if (opts.body) headers["Content-Type"] = opts.contentType || "application/json";
     if (opts.auth && account() && account().token)
       headers["Authorization"] = "Bearer " + account().token;
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 5000) : null;
     return fetch(API + path, {
       method: opts.method || "GET",
       headers: headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    }).then(function(res){
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){ if (timer) clearTimeout(timer); return res; },
+            function(err){ if (timer) clearTimeout(timer); throw err; }).then(function(res){
       if (res.status === 204) return null;
       return res.text().then(function(t){
         var data = null;
@@ -793,10 +797,42 @@
       return attempt(5, 6);
     });
   }
+  var PROVIDER_KEY = "tempmail.provider";
+  function rememberedProvider(){
+    try { return localStorage.getItem(PROVIDER_KEY); } catch(e){ return null; }
+  }
+  function rememberProvider(p){
+    try { localStorage.setItem(PROVIDER_KEY, p); } catch(e){}
+  }
   function createRandom(){
-    return createRandomMailtm().catch(function(){
+    // Change must feel instant: once mail.tm has failed on this
+    // browser, never waste seconds retrying it before the fallback.
+    if (rememberedProvider() === "guerrilla")
+      return createGuerrillaRandom();
+    return createRandomMailtm().then(function(acc){
+      rememberProvider("mailtm"); return acc;
+    }).catch(function(){
+      rememberProvider("guerrilla");
       return createGuerrillaRandom();
     });
+  }
+  /* Spare address pool: keep one ready-made address in the background
+     so Change/Delete swap instantly with zero waiting. */
+  var spareAcc = null, spareBusy = false;
+  function prepareSpare(){
+    if (spareAcc || spareBusy) return;
+    if (rememberedProvider() !== "guerrilla") return;
+    spareBusy = true;
+    makeGuerrillaRandom().then(function(acc){
+      spareAcc = acc; spareBusy = false;
+    }).catch(function(){ spareBusy = false; });
+  }
+  function takeSpare(){
+    if (!spareAcc) return null;
+    var acc = spareAcc; spareAcc = null;
+    accounts.unshift(acc); active = 0; saveAccounts();
+    prepareSpare();
+    return acc;
   }
   function createCustom(name, domain){
     if (!domain) return createGuerrillaCustom(name);
@@ -838,36 +874,40 @@
         });
       });
   }
+  function guerrillaAcc(data){
+    return { provider: "guerrilla", address: data.email_addr, sid: data.sid_token };
+  }
   function storeGuerrilla(data){
-    var acc = {
-      provider: "guerrilla", address: data.email_addr, sid: data.sid_token,
-      password: "", token: "", id: data.email_addr
-    };
+    var acc = guerrillaAcc(data);
     accounts.unshift(acc);
     active = 0;
     saveAccounts();
     return acc;
   }
-  function createGuerrillaRandom(){
+  function makeGuerrillaRandom(){
     return guerrilla({ f: "get_email_address", lang: "en" }).then(function(data){
       if (!data || !data.email_addr || !data.sid_token)
         throw new Error("GuerrillaMail did not return an address");
-      // Try a short username like the mail.tm addresses; keep the
-      // service-assigned address if renaming does not work out.
       var attempt = function(triesLeft){
         return guerrilla({
           f: "set_email_user", email_user: randomString(5),
           lang: "en", sid_token: data.sid_token
         }).then(function(renamed){
           if (renamed && renamed.email_addr && !renamed.alias_error)
-            return storeGuerrilla(renamed);
+            return guerrillaAcc(renamed);
           if (triesLeft > 0) return attempt(triesLeft - 1);
-          return storeGuerrilla(data);
+          return guerrillaAcc(data);
         }).catch(function(){
-          return storeGuerrilla(data);
+          return guerrillaAcc(data);
         });
       };
       return attempt(3);
+    });
+  }
+  function createGuerrillaRandom(){
+    return makeGuerrillaRandom().then(function(acc){
+      accounts.unshift(acc); active = 0; saveAccounts();
+      return acc;
     });
   }
   function createGuerrillaCustom(name){
@@ -1270,8 +1310,16 @@
   });
 
   els.newBtn.addEventListener("click", function(){
+    var spare = takeSpare();
+    if (spare){
+      currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader();
+      renderAddress(); renderMessages(); refreshInbox(false);
+      toast("New address ready: " + spare.address);
+      return;
+    }
     setBusy(true, t("creating"));
     createRandom().then(function(acc){
+      prepareSpare();
       currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderAddress(); renderMessages(); refreshInbox(false);
       toast("New address ready: " + acc.address);
     }).catch(function(){
@@ -1343,8 +1391,15 @@
       if (wasActive){
         saveAccounts();
         currentMessages = []; totalMessages = 0; loadedPages = 1; closeReader(); renderMessages();
+        var spare = takeSpare();
+        if (spare){
+          renderAddress(); renderMessages(); refreshInbox(false);
+          toast(t("deletedNew"));
+          return Promise.resolve();
+        }
         setBusy(true, t("creating"));
         return createRandom().then(function(){
+          prepareSpare();
           renderAddress(); renderMessages(); refreshInbox(false);
           toast(t("deletedNew"));
         }).catch(function(){
@@ -1751,6 +1806,8 @@
   if (account()){
     renderAddress();
     refreshInbox(true).catch(function(){});
+    if (isGuerrilla(account())) rememberProvider("guerrilla");
+    prepareSpare();
     // Verify the saved mail.tm account still exists; recreate if cleaned up.
     if (!isGuerrilla(account())) authed("/me").catch(function(err){
       if (err.status === 404 || err.status === 401){
@@ -1767,7 +1824,7 @@
   } else {
     setBusy(true, t("creating"));
     createRandom().then(function(){
-      renderAddress(); renderMessages(); refreshInbox(false);
+      renderAddress(); renderMessages(); refreshInbox(false); prepareSpare();
     }).catch(function(){
       els.address.textContent = "Could not create address";
       els.statusDot.className = "dot busy";
