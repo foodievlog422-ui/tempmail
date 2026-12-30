@@ -522,8 +522,8 @@
       </div>
       <div class="fcard">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg></div>
-        <h3>Unlimited addresses</h3>
-        <p>Make as many addresses as you want and switch between them. Each one is separate and private to your browser.</p>
+        <h3>10M+ new addresses</h3>
+        <p>Random addresses now draw from more than 2.8 trillion possible @nexabattle.com combinations — far beyond 10 million. Make as many as you want and switch between them; each one is saved only in your browser.</p>
       </div>
     </div>
 
@@ -820,7 +820,11 @@
     return acc;
   }
   function createRandom(){
-    return Promise.resolve(storeAcc(makeNexa(randomString(6))));
+    /* 8 chars from a 36-char alphabet = 36^8 = 2,821,109,907,456
+       possible random addresses (the old 6-char pool was 2.18 billion),
+       so this adds far more than 10 million new combinations and makes
+       a public inbox much harder to guess. */
+    return Promise.resolve(storeAcc(makeNexa(randomString(8))));
   }
   /* Spare address pool: keep one ready-made address in the background
      so Change/Delete swap instantly with zero waiting. */
@@ -1722,7 +1726,7 @@
 
   /* ---------- Email generator ---------- */
   function openGenerator(){
-    openModal("<h2>Email Generator</h2><p>Random email addresses for testing and sign-ups. " +
+    openModal("<h2>Email Generator</h2><p>Random email addresses for testing and sign-ups, drawn from a pool of more than 2.8 trillion possible addresses. " +
       "Tap Copy on any row, or generate a fresh list.</p>" +
       '<div id="genList" style="margin-top:16px"></div>' +
       '<div class="modal-actions"><button class="btn btn-teal" id="genAgain" type="button">Generate new list</button>' +
@@ -1732,7 +1736,7 @@
     function render(){
       var rows = [];
       for (var i=0;i<10;i++){
-        var addr = randomString(5 + (i % 4)) + "@" + domain;
+        var addr = randomString(8 + (i % 3)) + "@" + domain;
         if (i === 0) first = addr;
         rows.push('<div class="gen-row"><code>' + esc(addr) + '</code>' +
           '<button class="copy-otp-btn" type="button" data-gen="' + esc(addr) + '">Copy</button></div>');
